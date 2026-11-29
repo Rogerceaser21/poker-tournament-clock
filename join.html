@@ -51,7 +51,7 @@ button{ font-family:inherit; cursor:pointer; }
 .set{ display:flex; gap:8px; }
 .set input{ flex:1; min-width:0; font-family:inherit; font-size:1.3rem; font-weight:700; text-align:center; color:#fff; background:rgba(0,0,0,.35); border:1px solid rgba(232,184,75,.45); border-radius:12px; min-height:48px; }
 .note{ font-size:.85rem; color:rgba(246,239,217,.6); }
-.emojis{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; }   /* 12 emojis = 3 rows of 4, compact */
+.emojis{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; }   /* 20 emojis = 5 rows of 4, compact */
 .emojis button{ font-size:clamp(1.45rem, 7vw, 1.75rem); line-height:1; padding:0; min-width:44px; height:44px; border-radius:14px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.1); }
 /* Now playing (the clock's Spotify song): text only, one line each */
 .np-t{ font-size:1.25rem; font-weight:600; color:var(--cream); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:6px; }
@@ -122,9 +122,39 @@ button{ font-family:inherit; cursor:pointer; }
 <div class="receipt" id="receipt" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
-const EMOJIS = ['😂', '🔥', '🤡', '💀', '🤯', '📖', '👏', '😭', '💰', '💵', '❓', '💣'];
+const EMOJIS = ['😂', '🔥', '🤡', '💀', '🤯', '📖', '👏', '😭', '💰', '💵', '❓', '💣', '🍆', '👀', '🗣️', '⏰', '🥢', '🏛️', '✋', '🧅'];
 const ROOM = (new URLSearchParams(location.search).get('room') || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const HOST = 'pokerclock-' + ROOM, ME_KEY = 'poker_me_v1';
+/* ICE servers for the phone <-> iPad link (the SAME list, byte for byte, in join.html and in the clock; a suite check compares them).
+   Direct device-to-device first (Google STUN finds the public address); the relay (TURN) below is only a fallback when no direct
+   link forms (default transport policy, never relay-only). Passing `config` REPLACES PeerJS 1.5.4's default config (a shallow
+   spread), which drops its dead built-in relay (eu-0 / us-0.turn.peerjs.com have no DNS record), so sdpSemantics is passed too. */
+const ICE_SERVERS = [
+  { urls: 'stun:stun.l.google.com:19302' },
+  /* RELAY-START */
+  { urls: 'stun:stun.relay.metered.ca:80' },
+  { urls: 'turn:global.relay.metered.ca:80', username: '767aaeb4d30cbc7e698cf381', credential: 'o+RD/JZkfgS7djKN' },
+  { urls: 'turn:global.relay.metered.ca:80?transport=tcp', username: '767aaeb4d30cbc7e698cf381', credential: 'o+RD/JZkfgS7djKN' },
+  { urls: 'turn:global.relay.metered.ca:443', username: '767aaeb4d30cbc7e698cf381', credential: 'o+RD/JZkfgS7djKN' },
+  { urls: 'turns:global.relay.metered.ca:443?transport=tcp', username: '767aaeb4d30cbc7e698cf381', credential: 'o+RD/JZkfgS7djKN' },
+  /* RELAY-END */
+];
+/* PEER_CONFIG = ICE_SERVERS made safe for this browser. One URL the engine rejects makes `new RTCPeerConnection` THROW, which
+   kills every link (measured 26 Nov: Playwright WebKit 26.5 rejects any TURN URL with a `?transport=` query, "Invalid TURN URL
+   query string"; Chrome accepts them). So: the full list if the engine accepts it; otherwise each entry alone, a rejected one
+   retried without its `?query` (turns: is TLS over TCP anyway) and kept only if accepted and new; last resort Google STUN only,
+   so the relay block can never break the direct path. */
+function safeIce(list){
+  const ok = servers => { try { new RTCPeerConnection({ iceServers: servers }).close(); return true; } catch (e) { return false; } };
+  if (typeof RTCPeerConnection === 'undefined' || ok(list)) return list;
+  const out = [], seen = new Set();
+  for (const s of list){
+    const urls = [].concat(s.urls).map(u => ok([{ ...s, urls: u }]) ? u : String(u).split('?')[0]).filter(u => ok([{ ...s, urls: u }]) && !seen.has(u));
+    urls.forEach(u => seen.add(u)); if (urls.length) out.push({ ...s, urls: Array.isArray(s.urls) ? urls : urls[0] });
+  }
+  return out.length && ok(out) ? out : [list[0]];
+}
+const PEER_CONFIG = { iceServers: safeIce(ICE_SERVERS), sdpSemantics: 'unified-plan' };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = n => Number(n || 0).toLocaleString('en-US');
@@ -136,6 +166,17 @@ if (!me || me.room !== ROOM) me = null;
 const saveMe = () => { try { me ? localStorage.setItem(ME_KEY, JSON.stringify(me)) : localStorage.removeItem(ME_KEY); } catch (e) {} };
 
 let peer = null, conn = null, live = false, lastMsg = 0, retryT = null, backoff = 1000;
+/* PREVIEW (p8) try deadline: every try (a new link offer, or a Peer that is starting / re-registering) that is not Live after
+   TRY_MS is restarted, whatever the link state (also "new" with no answer, e.g. the iPad frozen by iPadOS) and whatever the pill
+   says. With a relay a healthy join takes 1-3 s. The Safari engine's own cycle (15 s to "failed", retry 1-5 s later) closes the
+   try first, which clears its deadline, so it is never cut; the Chrome engine ends at "disconnected" and never closes by itself. */
+const TRY_MS = 20000; let tryT = null, tryN = 0;
+function armTry(){ clearTimeout(tryT); const n = ++tryN; tryT = setTimeout(() => {
+  if (n !== tryN || live || !ROOM) return;                              /* a newer try owns the deadline, went live, or no room */
+  if (document.hidden) return;                                          /* hidden: wake() restarts on coming back */
+  if (peer && !peer.destroyed && !peer.open){ try { peer.destroy(); } catch (e) {} peer = null; }   /* a Peer that never (re)opened: start a fresh one; an open Peer is kept */
+  reconnectNow(); }, TRY_MS); }
+function disarmTry(){ clearTimeout(tryT); tryN++; }
 let state = null, recvAt = 0, photos = [], photoRev = null, lastEmojiSent = 0;
 
 function pill(text, cls){ const p = $('pill'); p.textContent = text; p.className = 'pill' + (cls ? ' ' + cls : ''); }
@@ -146,7 +187,7 @@ function connect(){
   clearTimeout(retryT);
   if (!ROOM) return;
   if (!peer || peer.destroyed){
-    peer = new Peer({ debug: 0 });
+    peer = new Peer({ debug: 0, config: PEER_CONFIG }); armTry();
     peer.on('open', () => openConn());
     peer.on('disconnected', () => { setTimeout(() => { if (peer && !peer.destroyed && peer.disconnected){ try { peer.reconnect(); } catch (e) { retry(); } } }, 500); });
     peer.on('error', (err) => {
@@ -154,15 +195,15 @@ function connect(){
       if (err && ['network', 'server-error', 'socket-error', 'socket-closed', 'disconnected'].includes(err.type)){ try { peer.destroy(); } catch (e) {} peer = null; }
       setLive(false); pill('Reconnecting…'); retry();
     });
-  } else if (peer.disconnected){ try { peer.reconnect(); } catch (e) { try { peer.destroy(); } catch (x) {} peer = null; retry(); } }
+  } else if (peer.disconnected){ armTry(); try { peer.reconnect(); } catch (e) { try { peer.destroy(); } catch (x) {} peer = null; retry(); } }
   else if (peer.open) openConn();
 }
 function openConn(){
   try { if (conn) conn.close(); } catch (e) {}
-  const c = peer.connect(HOST, { reliable: true, serialization: 'json' }); conn = c;
-  c.on('open', () => { if (c !== conn) return; backoff = 1000; lastMsg = Date.now(); setLive(true); pill('Live', 'live'); hello(); });
+  const c = peer.connect(HOST, { reliable: true, serialization: 'json' }); conn = c; armTry();
+  c.on('open', () => { if (c !== conn) return; disarmTry(); backoff = 1000; lastMsg = Date.now(); setLive(true); pill('Live', 'live'); hello(); });
   c.on('data', (d) => { if (c !== conn) return; lastMsg = Date.now(); onData(d); });
-  const dead = () => { if (c !== conn) return; setLive(false); pill('Reconnecting…'); retry(); };
+  const dead = () => { if (c !== conn) return; disarmTry(); setLive(false); pill('Reconnecting…'); retry(); };
   c.on('close', dead); c.on('error', dead);
 }
 function retry(){ clearTimeout(retryT); retryT = setTimeout(connect, backoff); backoff = Math.min(5000, backoff * 1.6); }
@@ -196,6 +237,7 @@ function onData(d){
   if (d.t === 'photos'){ photos = d.photos || []; photoRev = d.rev; render(); return; }
   if (d.t === 'emoji'){ flyEmoji(d.e, d.name); return; }
   if (d.t === 'ack'){ const p = pending.get(d.id); if (!p) return; clearTimeout(p.t); pending.delete(d.id); receipt(d.ok ? p.okText : '✗ ' + (d.why || 'Not accepted'), !d.ok); }
+  if (d.t === 'skipped'){ receipt('✗ ' + (d.e ? d.e + ' ' : '') + 'skipped, too many sounds', true); return; }   /* PREVIEW: the iPad had more than 6 sounds waiting */
 }
 
 /* ---------- screens ---------- */

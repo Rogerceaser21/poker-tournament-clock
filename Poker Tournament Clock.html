@@ -546,6 +546,10 @@ body.tv-open .nav-dots{ display:none; }
 .ph-list span::before{ content:''; display:inline-block; width:7px; height:7px; border-radius:50%; background:#3ddc84; margin-right:.45em; vertical-align:middle; }
 @media (max-width:560px){ .ph-body{ flex-direction:column; align-items:center; } }
 .emoji-layer{ position:fixed; inset:0; pointer-events:none; z-index:9450; overflow:hidden; }
+/* PREVIEW: an emoji came before the first tap (the iPad cannot play a sound before it) */
+.snd-hint{ position:fixed; left:50%; bottom:calc(clamp(5rem,12vh,7rem) + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); z-index:9455; display:none; pointer-events:none;
+  font-size:clamp(1rem,1.8vw,1.35rem); letter-spacing:.06em; color:var(--cream); background:rgba(8,8,10,.9); border:1.5px solid rgba(232,184,75,.7); border-radius:999px; padding:.55em 1.3em; white-space:nowrap; box-shadow:0 10px 26px rgba(0,0,0,.45); }
+.snd-hint.show{ display:block; }
 .emoji-fly{ position:absolute; bottom:-120px; display:flex; flex-direction:column; align-items:center; animation:emojiUp 3.4s cubic-bezier(.2,.7,.3,1) forwards; }
 .emoji-fly .e{ font-size:clamp(3rem,7vw,5.5rem); line-height:1; filter:drop-shadow(0 6px 12px rgba(0,0,0,.45)); }
 .emoji-fly .n{ margin-top:.2em; font-size:clamp(.8rem,1.4vw,1.1rem); letter-spacing:.12em; text-transform:uppercase; font-weight:600; color:var(--cream);
@@ -689,7 +693,71 @@ body.np-glow-on .slide.active .np-glow{ display:block; opacity:.5; }
 .hu-photo{ cursor:pointer; }
 .hu-invested{ font-size:clamp(.78rem,1.25vw,1.02rem); color:var(--ink-soft); font-weight:600; }
 .hu-invested b{ color:var(--gold-deep); font-weight:700; }
+/* PREVIEW: Heads up from the bar = an overlay over the running level (the level slide stays the clock's slide, so the
+   time, the beep, the Next up step and the phones carry on underneath); the real Heads up slide looks the same */
+body.hu-open #huSlide{ opacity:1; transform:none; pointer-events:auto; z-index:5; }
+body.hu-open #huSlide .reveal, body.hu-open #huSlide .reveal-scale{ opacity:1; transform:none; }
+body.hu-open .nav-dots{ display:none; }
+body.hu-open .toast-layer{ top:calc(clamp(1.5rem,3.2vh,2.2rem) + 4.2rem); }   /* below the Clock button */
+.hu-back{ display:none; }
+body.hu-open .hu-back{ display:flex; }
+#huSlide .slide-inner{ padding-bottom:calc(clamp(4.6rem,9vh,6rem) + env(safe-area-inset-bottom,0px)); }   /* the seat card and the pill clear the bottom bar */
+#huSlide .hu-title{ font-size:calc(var(--hero-size) * .72); }
+.hu-row2{ display:flex; align-items:center; justify-content:center; gap:clamp(.5rem,1.6vw,1.2rem); flex-wrap:wrap; }
+.hu-live{ display:none; align-items:baseline; gap:clamp(.5rem,1.4vw,1.1rem); background:rgba(8,8,10,.6); border:2px solid var(--gold-deep); border-radius:12px;
+  padding:.3em .9em; color:var(--cream); font-family:var(--font-display); white-space:nowrap; }
+body.hu-open .hu-live{ display:flex; }
+.hu-lv{ font-weight:700; font-size:clamp(.85rem,min(1.6vw,2.4vh),1.3rem); letter-spacing:.08em; color:var(--gold-light); }
+.hu-lv span{ font-weight:400; color:rgba(246,239,217,.6); }
+.hu-timer{ font-weight:700; font-size:clamp(1.6rem,min(4.2vw,6vh),3.2rem); line-height:1; color:var(--cream); font-variant-numeric:tabular-nums; }
+.hu-timer.paused{ color:var(--amber); animation:pausePulse 1.1s ease-in-out infinite; }
+.hu-blinds{ font-size:clamp(.85rem,min(1.6vw,2.4vh),1.3rem); letter-spacing:.06em; }
+.hu-blinds b{ color:var(--gold-light); font-variant-numeric:tabular-nums; }
+.hu-next{ font-size:clamp(.7rem,min(1.15vw,1.8vh),.95rem); letter-spacing:.12em; text-transform:uppercase; color:rgba(246,239,217,.7); }
+.hu-next b{ color:var(--cream); }
+.hu-next:empty{ display:none; }
+.hu-win-btn{ font-family:var(--font-display); font-weight:700; font-size:clamp(.95rem,1.6vw,1.25rem); letter-spacing:.08em; text-transform:uppercase;
+  color:var(--ink); background:var(--gold); border:3px solid var(--gold-deep); border-radius:12px; padding:.45em 1.1em; min-height:46px; cursor:pointer; box-shadow:var(--bevel), 0 6px 16px rgba(0,0,0,.35); }
+.hu-win-btn:hover{ background:var(--gold-light); } .hu-win-btn:active{ transform:scale(.95); }
+/* landscape: the live level sits left of the table and the Winner button right of it (no height to spare); portrait: one row under the title */
+@media (orientation:landscape){
+  .hu-row2{ position:absolute; inset:0; z-index:3; pointer-events:none; justify-content:space-between; flex-wrap:nowrap; padding:0 calc(var(--slide-pad) + .4vw); }
+  .hu-row2 > *{ pointer-events:auto; }
+  body:not(.hu-open) .hu-row2{ justify-content:flex-end; }
+  .hu-live{ flex-direction:column; align-items:center; gap:.25em; padding:.6em .9em; min-width:clamp(140px,15vw,220px); white-space:normal; text-align:center; }
+  .hu-timer{ font-size:clamp(2rem,min(4.6vw,8vh),4rem); }
+  .hu-blinds b{ white-space:nowrap; }
+}
+#headsUpBtn[aria-pressed="true"]{ background:rgba(232,184,75,.3); color:var(--gold-light); }
 .win-pick{ display:flex; align-items:center; gap:.6em; }
+/* PREVIEW: the Winner page nothing runs on, with three photo tiles (Hand 1, Hand 2, Winner photo); the bottom bar is cleared like on the Heads up page */
+.slide.winner .slide-inner{ padding-bottom:calc(clamp(4.6rem,9vh,6rem) + env(safe-area-inset-bottom,0px)); gap:clamp(.25rem,.9vh,.6rem); }
+.slide.winner{ --wa:clamp(96px, min(16vw,22vh), 200px); }
+.slide.winner .win-photo-wrap{ flex:none; padding-top:clamp(.5rem,2.2vh,1.4rem); }   /* room for the crown */
+.slide.winner .win-avatar{ position:relative; width:var(--wa); height:var(--wa); flex:none; }   /* in the flow (the later .seat-avatar rule had made it absolute: the circle sat on top of the Winner line) */
+.slide.winner .win-label{ font-size:clamp(1.3rem,min(4.4vw,6vh),3rem); }
+.slide.winner .win-name{ font-size:calc(var(--hero-size) * .62); }
+.win-tiles{ display:flex; justify-content:center; align-items:stretch; gap:clamp(.5rem,1.6vw,1.2rem); width:100%; position:relative; z-index:3; }
+.win-tile{ position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:.15em; cursor:pointer; overflow:hidden;
+  width:clamp(104px,23vw,210px); height:clamp(64px,11.5vh,128px); padding:0 0 .25em; border:3px solid var(--gold-deep); border-radius:12px;
+  background:rgba(8,8,10,.5) center / cover no-repeat; color:var(--cream); font-family:var(--font-display); box-shadow:var(--bevel), 0 6px 16px rgba(0,0,0,.35); }
+.win-tile:hover{ border-color:var(--gold-light); } .win-tile:active{ transform:scale(.97); }
+.win-tile::before{ content:'＋'; position:absolute; top:34%; left:50%; transform:translate(-50%,-50%); font-size:clamp(1.4rem,3.4vh,2.2rem); color:var(--gold-light); opacity:.8; }
+.win-tile.has-photo::before{ content:''; }
+.wt-label{ position:relative; z-index:1; font-weight:700; font-size:clamp(.66rem,min(1.45vw,2.1vh),.95rem); letter-spacing:.06em; text-transform:uppercase; background:rgba(8,8,10,.62); padding:.1em .55em; border-radius:6px; white-space:nowrap; max-width:96%; overflow:hidden; text-overflow:ellipsis; }
+.wt-note{ position:relative; z-index:1; font-size:clamp(.6rem,1.2vw,.8rem); color:var(--amber); background:rgba(8,8,10,.72); padding:0 .5em; border-radius:6px; }
+.wt-note:empty{ display:none; }
+.win-foot{ display:flex; align-items:center; justify-content:center; gap:clamp(.6rem,1.8vw,1.4rem); flex-wrap:nowrap; position:relative; z-index:3; max-width:100%; }   /* PREVIEW: the line + the Share button */
+.win-share{ display:inline-flex; align-items:center; gap:.45em; flex:none; font-family:var(--font-display); font-weight:700; font-size:clamp(.85rem,min(1.7vw,2.4vh),1.15rem); letter-spacing:.08em; text-transform:uppercase;
+  color:var(--ink); background:var(--gold); border:3px solid var(--gold-deep); border-radius:999px; padding:.3em 1.05em .3em .85em; min-height:44px; cursor:pointer; box-shadow:var(--bevel), 0 6px 16px rgba(0,0,0,.35); white-space:nowrap; }
+.win-share:hover{ background:var(--gold-light); } .win-share:active{ transform:scale(.96); }
+.win-share svg{ width:1.15em; height:1.15em; flex:none; }
+.ws-ov{ position:fixed; inset:0; z-index:2147483600; display:none; flex-direction:column; align-items:center; justify-content:center; gap:.8rem; padding:calc(1rem + env(safe-area-inset-top,0px)) 1rem calc(1rem + env(safe-area-inset-bottom,0px)); background:rgba(4,10,7,.94); }
+.ws-ov.open{ display:flex; }
+.ws-ov img{ max-width:100%; max-height:calc(100% - 7.5rem); object-fit:contain; border-radius:10px; box-shadow:0 18px 50px rgba(0,0,0,.6); -webkit-touch-callout:default; -webkit-user-select:auto; user-select:auto; }
+.ws-ov img:not([src]){ display:none; }
+.ws-line{ font-family:var(--font-display); font-weight:600; font-size:clamp(1rem,2vw,1.3rem); letter-spacing:.04em; color:var(--cream); text-align:center; }
+.ws-close{ font-family:var(--font-display); font-weight:700; font-size:1rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ink); background:var(--gold); border:2px solid var(--gold-deep); border-radius:999px; padding:.45em 1.4em; min-height:44px; cursor:pointer; }
 .win-avatar{ cursor:pointer; }
 .hu-pot{ position:absolute; top:50%; left:50%; transform:translate(-50%,-86%); z-index:3; display:flex; flex-direction:column; align-items:center; gap:.05em; }
 .hu-pot-label{ font-size:var(--label-size); letter-spacing:.3em; text-transform:uppercase; color:rgba(246,239,217,.9); text-shadow:0 1px 4px rgba(0,0,0,.7); }
@@ -744,6 +812,7 @@ body.scaled-up .slide-inner{ gap:clamp(.3rem,.8vh,.6rem); }
   <button id="muteBtn" class="fs-btn" aria-label="Toggle sound" title="Sound on/off (M)" data-ico="sound"></button>
   <button id="musicBtn" class="fs-btn" aria-label="Music" title="Music: show / hide the Spotify player" data-ico="music"></button>
   <button id="phonesBtn" class="fs-btn" aria-label="Phones" title="Players' phones: QR code to join" data-ico="phone"></button>
+  <button id="headsUpBtn" class="fs-btn" aria-label="Heads up" title="Heads up" aria-pressed="false" data-ico="headsup"></button>
   <button id="fullscreenBtn" class="fs-btn" aria-label="Enter fullscreen" title="Fullscreen (⌘ F / F)" data-ico="full"></button>
 </div>
 
@@ -807,6 +876,9 @@ body.scaled-up .slide-inner{ gap:clamp(.3rem,.8vh,.6rem); }
         <div class="ph-list" id="phList"></div>
         <label class="music-chk"><input type="checkbox" id="phAllowChips"> Players can change their own chips</label>
         <label class="music-chk"><input type="checkbox" id="phEmojiSounds"> Emoji sounds on this iPad (💀 FAAAH, 🤯 WHAT?!…) — the music pauses for them</label>
+        <button class="set-btn" id="phSoundCheck" type="button" style="align-self:flex-start">Sound check</button>
+        <div id="phScAsk" hidden><span class="ph-status">Did you hear it?</span> <button class="set-btn" id="phScYes" type="button">Yes</button> <button class="set-btn" id="phScNo" type="button">No</button></div>
+        <div class="ph-status" id="phScMsg" hidden></div>
         <button class="ph-diag-link" id="phDiagToggle" type="button">Status</button>
         <pre class="ph-diag" id="phDiag" hidden></pre>
       </div>
@@ -815,6 +887,7 @@ body.scaled-up .slide-inner{ gap:clamp(.3rem,.8vh,.6rem); }
   </div>
 </div>
 <div class="emoji-layer" id="emojiLayer" aria-hidden="true"></div>
+<div class="snd-hint" id="sndHint" role="status">Tap the screen once to turn sounds on</div>
 <div class="toast-layer" id="toastLayer" aria-live="polite"></div>
 
 <!-- TABLE VIEW (TABLE button on the chip strip, or T) -->
@@ -926,9 +999,20 @@ body.scaled-up .slide-inner{ gap:clamp(.3rem,.8vh,.6rem); }
 
   <!-- ===== SLIDE 25 — HEADS UP ===== -->
   <section class="slide" id="huSlide" data-slide="25" aria-label="Heads up — final two players">
+    <button class="tv-back hu-back" id="huBack" aria-label="Back to the clock"><span data-ico="clock"></span>Clock</button>
     <div class="slide-inner">
       <span class="eyebrow reveal d1">Down to the last two</span>
       <h2 class="hu-title reveal d2">Heads Up</h2>
+      <!-- PREVIEW: the running level (shown while Heads up is opened over a level by the bar button) + the Winner button -->
+      <div class="hu-row2 reveal d2">
+        <div class="hu-live" id="huLive" aria-live="off">
+          <span class="hu-lv" id="huLevel"></span>
+          <span class="hu-timer" id="huTimer"></span>
+          <span class="hu-blinds" id="huBlinds"></span>
+          <span class="hu-next" id="huNext"></span>
+        </div>
+        <button class="hu-win-btn" id="huWinnerBtn" aria-label="Winner" title="Open the Winner page">🏆 Winner</button>
+      </div>
       <div class="hu-table-wrap reveal d3">
         <div class="hu-table">
           <div class="money-pile" id="moneyPile" aria-hidden="true"></div>
@@ -943,7 +1027,7 @@ body.scaled-up .slide-inner{ gap:clamp(.3rem,.8vh,.6rem); }
               <button class="hu-arrow" data-hu-cycle="0" data-dir="1" aria-label="Next player">▶</button>
             </div>
             <span class="hu-name" data-hu-name="0">Player 1</span>
-            <span class="hu-invested">Invested <b>AED <span data-hu-invested="0">500</span></b></span>
+            <span class="hu-invested hu-chips">Chips <b><span data-hu-chips="0">700</span></b></span>
           </div>
           <div class="hu-seat-card hu-bot">
             <div class="hu-pick">
@@ -952,7 +1036,7 @@ body.scaled-up .slide-inner{ gap:clamp(.3rem,.8vh,.6rem); }
               <button class="hu-arrow" data-hu-cycle="1" data-dir="1" aria-label="Next player">▶</button>
             </div>
             <span class="hu-name" data-hu-name="1">Player 2</span>
-            <span class="hu-invested">Invested <b>AED <span data-hu-invested="1">500</span></b></span>
+            <span class="hu-invested hu-chips">Chips <b><span data-hu-chips="1">700</span></b></span>
           </div>
         </div>
       </div>
@@ -987,7 +1071,16 @@ body.scaled-up .slide-inner{ gap:clamp(.3rem,.8vh,.6rem); }
         <button class="hu-arrow" data-win-cycle data-dir="1" aria-label="Next player">▶</button>
       </div>
       <span class="win-name reveal d3" data-win-name>Champion</span>
-      <span class="win-sub reveal d4">Tonight's champion · <span class="suits"><span class="k">♠</span><span class="r">♥</span><span class="r">♦</span><span class="k">♣</span></span></span>
+      <div class="win-tiles reveal d4" id="winTiles">
+        <button type="button" class="win-tile" data-win-tile="hand1" aria-label="Hand 1 photo"><span class="wt-label">Hand 1</span><span class="wt-note"></span></button>
+        <button type="button" class="win-tile" data-win-tile="hand2" aria-label="Hand 2 photo (optional)"><span class="wt-label">Hand 2 (optional)</span><span class="wt-note"></span></button>
+        <button type="button" class="win-tile" data-win-tile="winner" aria-label="Winner photo"><span class="wt-label">Winner photo</span><span class="wt-note"></span></button>
+      </div>
+      <input type="file" id="winTileFile" accept="image/*" style="display:none">
+      <div class="win-foot reveal d4">
+        <span class="win-sub">Tonight's champion · <span class="suits"><span class="k">♠</span><span class="r">♥</span><span class="r">♦</span><span class="k">♣</span></span></span>
+        <button type="button" class="win-share" id="winShareBtn" aria-label="Share picture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M8 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-2"/></svg>Share picture</button>
+      </div>
     </div>
   </section>
 
@@ -1009,7 +1102,8 @@ const ICON = {
   full:  '<svg class="ico" viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg>',
   table: '<svg class="ico" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5.5"/><circle cx="12" cy="3.6" r="1.4" fill="currentColor"/><circle cx="12" cy="20.4" r="1.4" fill="currentColor"/><circle cx="1.9" cy="12" r="1.4" fill="currentColor"/><circle cx="22.1" cy="12" r="1.4" fill="currentColor"/></svg>',
   clock: '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
-  phone: '<svg class="ico" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>'
+  phone: '<svg class="ico" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>',
+  headsup: '<svg class="ico" viewBox="0 0 24 24"><circle cx="7" cy="8" r="2.8"/><circle cx="17" cy="8" r="2.8"/><path d="M2 19.5c0-3 2.2-5.3 5-5.3s5 2.3 5 5.3"/><path d="M12 19.5c0-3 2.2-5.3 5-5.3s5 2.3 5 5.3"/></svg>'
 };
 function setIcon(el, name){ if (el && el.dataset.icoNow !== name){ el.innerHTML = ICON[name] || ''; el.dataset.icoNow = name; } }
 document.querySelectorAll('[data-ico]').forEach(el => setIcon(el, el.dataset.ico));
@@ -1194,6 +1288,7 @@ class TournamentClock {
   }
   tick() {
     if (this.paused || !this.el) return;
+    if (this.p.slides[this.p.current].classList.contains('winner')){ this.stopTick(); return; }   /* PREVIEW: nothing runs on the Winner page */
     const rem = this.deadline - performance.now();
     /* auto-advance. A successful goTo() restarts the clock on the new slide
        (which clears THIS interval). If next() is momentarily blocked by an
@@ -1412,7 +1507,16 @@ function removePlayer(i){
 /* which players are shown at heads-up (top, bottom) and as the winner — chosen
    live with the ◀ ▶ pickers; their photo / name / investment link to the bank */
 let huPick = [0, 1];
+let huPrevChips = null;   /* PREVIEW: chips at the last Heads up render, to see a shown player BUST (above 0 → 0) */
 let winPick = 0;
+/* PREVIEW: players with chips, biggest stack first (ties: seat order) */
+function livePlayers(){ return bank.chips.map((c, i) => i).filter(i => bank.chips[i] > 0).sort((a, b) => bank.chips[b] - bank.chips[a] || a - b); }
+/* PREVIEW: Heads up opens with the two players who still have chips (3 or more in: the two biggest stacks); 0 or 1 in: unchanged */
+let huPicked = false;     /* PREVIEW: the pair has been picked once this game (a reopen keeps it) */
+let huPrevLive = null;    /* PREVIEW: which players had chips at the last Heads up render */
+function huAutoPick(){ const live = livePlayers(); if (live.length >= 2) huPick = [live[0], live[1]]; huPicked = true; huPrevChips = bank.chips.slice(); huPrevLive = live.slice().sort((a, b) => a - b).join(); }
+/* PREVIEW: opening / arriving: auto-pick only on the first open of a game or when a shown player is out; else the previous pair stays */
+function huEnter(){ if (!huPicked || huPick.some(i => !(bank.chips[i] > 0))) huAutoPick(); else { huPrevChips = bank.chips.slice(); huPrevLive = livePlayers().slice().sort((a, b) => a - b).join(); } }
 function potTotal(){ return bank.buyins.reduce((a, b) => a + (Number(b) || 0), 0); }
 function fmtMoney(n){ return Number(n || 0).toLocaleString('en-US'); }
 function escapeHtml(s){ return String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c])); }
@@ -1437,7 +1541,11 @@ function syncBankUI(except){
   if (typeof phones !== 'undefined') phones.push();
   saveState();
 }
-function initialOf(name){ const t = String(name || '').trim(); return t ? t[0].toUpperCase() : '?'; }
+/* PREVIEW: whole characters (graphemes: an emoji, a flag, an accented letter stay one piece), never half an emoji */
+function graphemes(s){ s = String(s || '');
+  try { if (typeof Intl !== 'undefined' && Intl.Segmenter) return Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s), x => x.segment); } catch (e) {}
+  return Array.from(s); }
+function initialOf(name){ const t = String(name || '').trim(); return t ? (graphemes(t)[0] || '?').toUpperCase() : '?'; }
 /* CHIP COUNT STRIP on every level — biggest stack first, busted players last */
 function renderStrips(){
   const order = bank.names.map((_, i) => i).sort((a, b) => (bank.chips[b] || 0) - (bank.chips[a] || 0));
@@ -1461,19 +1569,26 @@ function renderStrips(){
     el.querySelectorAll('.cs-ava[data-seat]').forEach(a => setAvatarEl(a, bank.photos[+a.dataset.seat]));
   });
 }
-/* heads-up + winner LINK to the chosen players: photo, name, and amount invested
-   (their buy-in incl. rebuys) all come straight from the bank */
+/* heads-up + winner LINK to the chosen players: photo, name and (PREVIEW) chips all come straight from the bank.
+   PREVIEW: the host's ◀ ▶ choice is kept; it is replaced only when a shown player busts (chips above 0 → 0) while
+   exactly two players still have chips (then those two are shown) */
 function renderHeadsUp(){
+  /* the players with chips changed (a bust) and exactly two are left: those two are shown (whoever busted); an arrow choice made
+     afterwards is not undone — nothing changes until the next bust */
+  const live = livePlayers(), key = live.slice().sort((a, b) => a - b).join();
+  if (huPrevLive !== null && key !== huPrevLive && live.length === 2 && !(huPick.includes(live[0]) && huPick.includes(live[1]))) huPick = live.slice();
+  huPrevLive = key; huPrevChips = bank.chips.slice();
   [0, 1].forEach(slot => {
     const pi = huPick[slot];
     const ph = document.querySelector('[data-hu-photo="' + slot + '"]'); if (ph) setAvatarEl(ph, bank.photos[pi]);
     const nm = document.querySelector('[data-hu-name="' + slot + '"]'); if (nm) nm.textContent = bank.names[pi];
-    const iv = document.querySelector('[data-hu-invested="' + slot + '"]'); if (iv) iv.textContent = fmtMoney(bank.buyins[pi]);
+    const ch = document.querySelector('[data-hu-chips="' + slot + '"]'); if (ch) ch.textContent = bank.chips[pi] > 0 ? fmtMoney(bank.chips[pi]) : 'OUT';
   });
 }
 function renderWinner(){
   const ph = document.querySelector('[data-win-photo]'); if (ph) setAvatarEl(ph, bank.photos[winPick]);
   const nm = document.querySelector('[data-win-name]'); if (nm) nm.textContent = bank.names[winPick] || 'Champion';
+  if (winShare) winShare.schedule();   /* PREVIEW: the Share picture follows (built only while the Winner page shows) */
 }
 function cycleHu(slot, dir){
   const other = huPick[slot === 0 ? 1 : 0];
@@ -1549,6 +1664,264 @@ function resizeSquare(file, size, cb){
   img.onerror = () => URL.revokeObjectURL(url);
   img.src = url;
 }
+
+/* PREVIEW: the three Winner-page photos (Hand 1, Hand 2, Winner photo). Their OWN localStorage key — never in bank.photos
+   (that goes to the phones) and never in the main saved game. Longest side 1280 px, JPEG 0.8; if the storage is full:
+   once more at 960 px / 0.7; still no → kept for this session only, with a line on the tile. winnerPhotos.get() =
+   { hand1, hand2, winner } data URLs or null (the next build draws them into one shareable picture). */
+function resizeFit(file, maxSide, quality, cb){
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.onload = () => {
+    const k = Math.min(1, maxSide / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+    const w = Math.max(1, Math.round((img.naturalWidth || img.width) * k)), h = Math.max(1, Math.round((img.naturalHeight || img.height) * k));
+    const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+    URL.revokeObjectURL(url); cb(c.toDataURL('image/jpeg', quality));
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); cb(null); };
+  img.src = url;
+}
+const winnerPhotos = {
+  KEY: 'poker_winner_photos_v1', SLOTS: ['hand1', 'hand2', 'winner'],
+  data: { hand1: null, hand2: null, winner: null }, notes: {}, mem: {},   /* mem[slot] = that photo is kept for this session only (not in the saved copy) */
+  /* PREVIEW headroom: the Winner photos never take the last room the main game save needs. Measured in WebKit and Chrome:
+     5,242,308 characters fit (keys + values). A photo is written only if every key (this one's old value left out: it is
+     replaced) plus the new value still leaves ROOM (1M characters) free; else it is made smaller, else kept in memory only. */
+  LIMIT: 5200000, ROOM: 1000000,
+  get(){ return { hand1: this.data.hand1, hand2: this.data.hand2, winner: this.data.winner }; },
+  persisted(){ const o = {}; this.SLOTS.forEach(k => { o[k] = this.mem[k] ? null : this.data[k]; }); return o; },
+  fits(slot, d){
+    let used = 0;
+    try { for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k === this.KEY) continue; used += k.length + (localStorage.getItem(k) || '').length; } } catch (e) { return true; }   /* cannot measure: the write itself decides */
+    const o = this.persisted(); o[slot] = d;
+    return used + this.KEY.length + JSON.stringify(o).length <= this.LIMIT - this.ROOM;
+  },
+  load(){ try { const o = JSON.parse(localStorage.getItem(this.KEY) || 'null'); if (o && typeof o === 'object') this.SLOTS.forEach(k => { if (typeof o[k] === 'string' && o[k].startsWith('data:image/')) this.data[k] = o[k]; }); } catch (e) {} },
+  /* true = written; false = refused (full) — the main saved game is never touched either way */
+  save(){ try { localStorage.setItem(this.KEY, JSON.stringify(this.persisted())); this.SLOTS.forEach(k => { if (!this.mem[k]) delete this.notes[k]; }); return true; } catch (e) { return false; } },
+  clear(){ this.data = { hand1: null, hand2: null, winner: null }; this.notes = {}; this.mem = {}; try { localStorage.removeItem(this.KEY); } catch (e) {} this.render(); },
+  /* 1280 px / 0.8 → 960 / 0.7 → 720 / 0.65: the first size that leaves the headroom is written; a refused write (quota)
+     gets ONE more try, smaller; no fit / refused twice → this session only, "Not saved: storage full" on the tile */
+  pick(slot, file){
+    const STEPS = [[1280, 0.8], [960, 0.7], [720, 0.65]];
+    let writes = 0, first = null;
+    const step = (k) => resizeFit(file, STEPS[k][0], STEPS[k][1], (d) => {
+      if (!d) return;
+      if (!k) first = d;
+      this.data[slot] = d; this.mem[slot] = true; delete this.notes[slot];
+      if (!k) this.render();                                               /* shows on the tile at once */
+      const last = k === STEPS.length - 1;
+      if (this.fits(slot, d)){
+        this.mem[slot] = false;
+        if (this.save()){ this.render(); return; }
+        this.mem[slot] = true; writes++;
+        if (writes < 2 && !last) return step(k + 1);
+      } else if (!last) return step(k + 1);
+      this.data[slot] = first || d;                                        /* this session only: the full 1280 px one (nothing is written) */
+      this.notes[slot] = 'Not saved: storage full';                       /* kept for this session only */
+      if (!writes) this.save();                                            /* no room: the slot's older saved photo goes (smaller write) */
+      this.render();
+    });
+    step(0);
+  },
+  render(){
+    document.querySelectorAll('[data-win-tile]').forEach(t => { const k = t.dataset.winTile, d = this.data[k];
+      t.style.backgroundImage = d ? 'url("' + d + '")' : ''; t.classList.toggle('has-photo', !!d);
+      const n = t.querySelector('.wt-note'); if (n) n.textContent = this.notes[k] || ''; });
+    if (winShare) winShare.schedule();
+  },
+  init(){
+    const inp = document.getElementById('winTileFile'); let slot = null;
+    document.querySelectorAll('[data-win-tile]').forEach(t => t.addEventListener('click', () => { slot = t.dataset.winTile; inp.value = ''; inp.click(); }));
+    inp.addEventListener('change', () => { const f = inp.files && inp.files[0]; if (f && slot) this.pick(slot, f); });
+    this.load(); this.render();
+  }
+};
+
+/* PREVIEW: Share picture — ONE picture of the result, drawn by hand on a canvas (no library, no network): title + suits,
+   the Winner photo (or the player's avatar, or their initial on a gold circle), the name, Hand 1 / Hand 2 when there,
+   the date. iPad Safari opens the share sheet only if navigator.share() is called straight inside the tap, so the
+   picture is built BEFORE the tap (whenever the Winner page shows or changes) and the tap only shares it. If it is not
+   ready at the tap it is built there, synchronously, from the images already decoded. No share sheet → the picture full
+   screen with "Press and hold the picture to save or share it". (var: renderWinner may run before this line.) */
+var winShare = {
+  W: 1600, MAXB: 2 * 1024 * 1024,
+  imgs: new Map(),                /* data URL → Image (decoded once, kept while in use) */
+  ready: null,                    /* { inp, file, url, layout, q } — the picture for the inputs it was drawn from */
+  t: 0, sharingAt: 0, stale: [],
+  onWinner(){ const sl = presentation.slides[presentation.current]; return !!(sl && sl.classList.contains('winner')); },
+  dateText(){ return new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); },
+  inputs(){ const wp = winnerPhotos.get(); return { name: bank.names[winPick] || 'Champion', initial: initialOf(bank.names[winPick] || 'Champion'), winner: wp.winner || null,
+    avatar: wp.winner ? null : (bank.photos[winPick] || null), hand1: wp.hand1 || null, hand2: wp.hand2 || null, date: this.dateText() }; },
+  same(a, b){ return !!a && !!b && ['name', 'winner', 'avatar', 'hand1', 'hand2', 'date'].every(k => a[k] === b[k]); },
+  img(src){ if (!src) return null; let i = this.imgs.get(src); if (!i){ i = new Image(); i.src = src; this.imgs.set(src, i); } return i; },
+  usable(src){ const i = src && this.img(src); return !!i && i.complete && i.naturalWidth > 0; },
+  /* any Winner-page change: rebuild in the background (only while the Winner page shows; 120 ms debounce) */
+  schedule(){ clearTimeout(this.t); if (!this.onWinner()) return; this.t = setTimeout(() => this.prepare(), 120); },
+  async prepare(){
+    if (!this.onWinner()) return;
+    const inp = this.inputs(); if (this.ready && this.same(this.ready.inp, inp)) return;
+    const srcs = [inp.winner, inp.avatar, inp.hand1, inp.hand2].filter(Boolean);
+    [...this.imgs.keys()].forEach(k => { if (!srcs.includes(k)) this.imgs.delete(k); });
+    const fonts = document.fonts && document.fonts.load ? Promise.all(['700 80px Oswald', '600 40px Oswald', '900 150px "Playfair Display"'].map(f => document.fonts.load(f))).catch(() => {}) : null;
+    const dec = srcs.map(s => { const i = this.img(s); return i.decode ? i.decode().catch(() => {}) : new Promise(r => { if (i.complete) r(); else { i.onload = i.onerror = r; } }); });
+    await Promise.race([Promise.all([fonts].concat(dec)), new Promise(r => setTimeout(r, 4000))]);
+    if (!this.same(inp, this.inputs())){ this.schedule(); return; }        /* changed meanwhile */
+    this.build(inp);
+  },
+  rr(x, X, Y, W, H, r){ x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); },
+  cover(x, im, X, Y, W, H){   /* cover-crop: fill the box, never stretched */
+    const iw = im.naturalWidth, ih = im.naturalHeight, k = Math.max(W / iw, H / ih), sw = W / k, sh = H / k;
+    x.drawImage(im, (iw - sw) / 2, (ih - sh) / 2, sw, sh, X, Y, W, H);
+  },
+  font(x, f){ x.font = f; },
+  spacing(x, px){ if ('letterSpacing' in x) x.letterSpacing = px + 'px'; },
+  crown(x, cx, base, w){   /* a gold crown drawn by hand (no emoji: canvas emoji differs per device) */
+    const h = w * .62, l = cx - w / 2;
+    x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 18; x.shadowOffsetY = 8;
+    const g = x.createLinearGradient(0, base - h, 0, base); g.addColorStop(0, '#f7d98a'); g.addColorStop(1, '#c8922f');
+    x.fillStyle = g; x.beginPath(); x.moveTo(l, base); x.lineTo(l - w * .02, base - h * .78); x.lineTo(l + w * .25, base - h * .42); x.lineTo(cx, base - h); x.lineTo(l + w * .75, base - h * .42); x.lineTo(l + w * 1.02, base - h * .78); x.lineTo(l + w, base); x.closePath(); x.fill();
+    x.shadowColor = 'transparent'; x.lineWidth = 4; x.strokeStyle = '#8a5f1c'; x.stroke();
+    x.fillStyle = '#b07f2b'; x.fillRect(l, base - h * .16, w, h * .16);
+    [[l - w * .02, base - h * .78], [cx, base - h], [l + w * 1.02, base - h * .78]].forEach(([a, b]) => { x.beginPath(); x.arc(a, b, w * .055, 0, 7); x.fillStyle = '#f6efd9'; x.fill(); });
+    [[l + w * .25, .5], [cx, .5], [l + w * .75, .5]].forEach(([a], i) => { x.beginPath(); x.arc(a, base - h * .08, w * .045, 0, 7); x.fillStyle = i === 1 ? '#d12f2a' : '#2a5fb0'; x.fill(); });
+    x.restore();
+  },
+  /* the layout for these inputs (only photos already decoded count): no empty boxes for missing photos */
+  layout(inp){
+    const W = this.W, IW = W - 240, L = { W, boxes: { hero: null, hand1: null, hand2: null } };
+    let y = 330;                                                            /* suits row + title above */
+    const wi = inp.winner && this.usable(inp.winner) ? this.img(inp.winner) : null;
+    if (wi){
+      const ar = wi.naturalHeight / wi.naturalWidth, w = ar >= 1.05 ? 1080 : ar <= .95 ? IW : 1200, h = ar >= 1.05 ? 1350 : ar <= .95 ? 1020 : 1200;
+      y += 120; L.boxes.hero = { kind: 'photo', x: (W - w) / 2, y, w, h, src: inp.winner }; y += h;
+    } else {
+      const d = 620, av = inp.avatar && this.usable(inp.avatar);
+      y += 130; L.boxes.hero = { kind: av ? 'avatar' : 'initial', x: (W - d) / 2, y, w: d, h: d, src: av ? inp.avatar : null }; y += d;
+    }
+    L.nameY = y + 40; y += 40 + 200;
+    const hands = [['hand1', 'Hand 1'], ['hand2', 'Hand 2']].filter(([k]) => inp[k] && this.usable(inp[k]));
+    if (hands.length){
+      const two = hands.length === 2, w = two ? (IW - 40) / 2 : 1040, h = Math.round(w * .75);
+      y += 40 + 64;                                                         /* gap + the label line */
+      hands.forEach(([k, label], i) => { L.boxes[k] = { kind: 'photo', label, x: two ? 120 + i * (w + 40) : (W - w) / 2, y, w, h, src: inp[k] }; });
+      y += h;
+    }
+    L.dateY = y + 110; L.H = y + 250;
+    return L;
+  },
+  draw(inp){
+    const L = this.layout(inp), W = L.W, H = L.H, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d');
+    /* felt like the Winner page, a few confetti bits, a gold frame */
+    const bg = x.createRadialGradient(W / 2, H * .35, 40, W / 2, H * .35, Math.max(W, H) * .78);
+    bg.addColorStop(0, '#1a7f4e'); bg.addColorStop(.55, '#0a5c31'); bg.addColorStop(1, '#043b20'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    const conf = ['#e8b84b', '#d12f2a', '#37b85b', '#f7d98a', '#2a5fb0'];
+    for (let i = 0; i < 34; i++){ const side = i % 2, px = side ? W - 70 - (i * 53 % 90) : 70 + (i * 41 % 90), py = 80 + (i * 211 % (H - 160));
+      x.save(); x.translate(px, py); x.rotate(i * .7); x.globalAlpha = .55; x.fillStyle = conf[i % 5]; x.fillRect(-9, -12, 18, 24); x.restore(); }
+    x.lineWidth = 10; x.strokeStyle = '#e8b84b'; this.rr(x, 34, 34, W - 68, H - 68, 36); x.stroke();
+    x.lineWidth = 3; x.strokeStyle = '#b07f2b'; this.rr(x, 54, 54, W - 108, H - 108, 26); x.stroke();
+    x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    /* suits on little cream cards */
+    [['♠', '#1c1a14'], ['♥', '#d12f2a'], ['♦', '#d12f2a'], ['♣', '#1c1a14']].forEach(([s, col], i) => {
+      const cw = 84, ch = 108, cx = W / 2 + (i - 1.5) * 112;
+      x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 10; x.shadowOffsetY = 5; x.fillStyle = '#f6efd9'; this.rr(x, cx - cw / 2, 100, cw, ch, 12); x.fill(); x.restore();
+      x.fillStyle = col; this.font(x, '64px "Apple Symbols", "Segoe UI Symbol", Georgia, serif'); x.fillText(s, cx, 100 + ch / 2 + 23);
+    });
+    /* title */
+    x.save(); this.font(x, '700 84px Oswald, "Arial Narrow", system-ui, sans-serif'); this.spacing(x, 10); x.fillStyle = '#f7d98a';
+    x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowOffsetY = 5; x.fillText("TONIGHT'S CHAMPION", W / 2, 296); x.restore();
+    /* hero: Winner photo / avatar / initial, crown on top */
+    const hb = L.boxes.hero;
+    x.save(); x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 40; x.shadowOffsetY = 16; x.fillStyle = '#0b2617';
+    if (hb.kind === 'photo'){ this.rr(x, hb.x, hb.y, hb.w, hb.h, 30); x.fill(); x.restore();
+      x.save(); this.rr(x, hb.x, hb.y, hb.w, hb.h, 30); x.clip(); this.cover(x, this.img(hb.src), hb.x, hb.y, hb.w, hb.h); x.restore();
+      x.lineWidth = 12; x.strokeStyle = '#e8b84b'; this.rr(x, hb.x, hb.y, hb.w, hb.h, 30); x.stroke();
+      this.crown(x, W / 2, hb.y + 18, 190);
+    } else {
+      const r = hb.w / 2, cx = hb.x + r, cy = hb.y + r;
+      x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill(); x.restore();
+      x.save(); x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.clip();
+      if (hb.kind === 'avatar') this.cover(x, this.img(hb.src), hb.x, hb.y, hb.w, hb.h);
+      else { const g = x.createRadialGradient(cx - r * .3, cy - r * .35, r * .1, cx, cy, r); g.addColorStop(0, '#f7d98a'); g.addColorStop(1, '#c8922f'); x.fillStyle = g; x.fillRect(hb.x, hb.y, hb.w, hb.h);
+        x.fillStyle = '#14110a'; this.font(x, '900 330px "Playfair Display", Georgia, serif'); x.textBaseline = 'middle'; x.fillText(inp.initial || '?', cx, cy + 12); x.textBaseline = 'alphabetic'; }
+      x.restore();
+      x.lineWidth = 16; x.strokeStyle = '#e8b84b'; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.stroke();
+      x.lineWidth = 5; x.strokeStyle = '#b07f2b'; x.beginPath(); x.arc(cx, cy, r + 12, 0, Math.PI * 2); x.stroke();
+      this.crown(x, cx, hb.y + 26, 210);
+    }
+    /* the name, shrunk to fit (down to 38 px); still too wide → cut (whole characters) with an ellipsis, so it always fits inside the frame */
+    const maxW = W - 260; let fs = 170, name = String(inp.name || ''); this.font(x, '900 ' + fs + 'px "Playfair Display", Georgia, serif');
+    while (fs > 40 && x.measureText(name).width > maxW){ fs -= 6; this.font(x, '900 ' + fs + 'px "Playfair Display", Georgia, serif'); }
+    if (x.measureText(name).width > maxW){ const g = graphemes(name); while (g.length > 1 && x.measureText(g.join('').trimEnd() + '…').width > maxW) g.pop(); name = g.join('').trimEnd() + '…'; }
+    L.nameFs = fs; L.nameText = name;
+    x.save(); x.fillStyle = '#ffffff'; x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowOffsetY = 7; x.shadowBlur = 6; x.fillText(name, W / 2, L.nameY + 150); x.restore();
+    /* Hand 1 / Hand 2 */
+    ['hand1', 'hand2'].forEach(k => { const b = L.boxes[k]; if (!b) return;
+      x.save(); this.font(x, '600 46px Oswald, "Arial Narrow", system-ui, sans-serif'); this.spacing(x, 6); x.fillStyle = '#f7d98a'; x.fillText(b.label.toUpperCase(), b.x + b.w / 2, b.y - 22); x.restore();
+      x.save(); x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 28; x.shadowOffsetY = 12; x.fillStyle = '#0b2617'; this.rr(x, b.x, b.y, b.w, b.h, 22); x.fill(); x.restore();
+      x.save(); this.rr(x, b.x, b.y, b.w, b.h, 22); x.clip(); this.cover(x, this.img(b.src), b.x, b.y, b.w, b.h); x.restore();
+      x.lineWidth = 8; x.strokeStyle = '#e8b84b'; this.rr(x, b.x, b.y, b.w, b.h, 22); x.stroke(); });
+    /* the date */
+    x.save(); this.font(x, '500 54px Oswald, "Arial Narrow", system-ui, sans-serif'); this.spacing(x, 3); x.fillStyle = '#f6efd9'; x.fillText(inp.date, W / 2, L.dateY); x.restore();
+    x.strokeStyle = 'rgba(232,184,75,.7)'; x.lineWidth = 3; x.beginPath(); x.moveTo(W / 2 - 220, L.dateY + 44); x.lineTo(W / 2 + 220, L.dateY + 44); x.stroke();
+    return { c, L };
+  },
+  fileFrom(url, name){
+    const b = atob(url.slice(url.indexOf(',') + 1)), u = new Uint8Array(b.length);
+    for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    const safe = String(name || '').replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, '-').slice(0, 40) || 'champion';
+    return new File([u], 'poker-champion-' + safe + '.jpg', { type: 'image/jpeg', lastModified: Date.now() });
+  },
+  /* synchronous: draw + JPEG (0.85; lower while over 2 MB) + File; the background build and the tap both use it */
+  build(inp){
+    const used = Object.assign({}, inp); ['winner', 'avatar', 'hand1', 'hand2'].forEach(k => { if (used[k] && !this.usable(used[k])) used[k] = null; });
+    if (inp.winner && !used.winner) used.avatar = null;                   /* not decoded yet: the picture waits, no swap to the avatar */
+    const { c, L } = this.draw(used);
+    let q = .85, url = c.toDataURL('image/jpeg', q);
+    while (url.length * .75 > this.MAXB && q > .5){ q -= .1; url = c.toDataURL('image/jpeg', q); }
+    c.width = c.height = 1;                                                 /* free the canvas memory at once (iPad) */
+    const file = this.fileFrom(url, inp.name);
+    const old = this.ready; this.stale.push(old && old.url);
+    this.ready = { inp: used, file, url: URL.createObjectURL(file), layout: L.boxes, W: L.W, H: L.H, q };
+    const shown = document.querySelector('#winShareOv.open img'), keep = shown && shown.getAttribute('src');
+    this.stale = this.stale.filter(u => { if (u && u !== keep){ URL.revokeObjectURL(u); return false; } return !!u; });
+    if (['winner', 'avatar', 'hand1', 'hand2'].some(k => inp[k] && !used[k] && !this.img(inp[k]).complete)) this.schedule();   /* a photo still loading: build again once it is (a broken one: no loop) */
+    return this.ready;
+  },
+  /* the tap: NO await before navigator.share() (iPad Safari opens the sheet only inside the tap) */
+  tap(){
+    if (Date.now() - this.sharingAt < 1500) return;                          /* a share sheet is opening */
+    const inp = this.inputs();
+    const r = this.ready && this.same(this.ready.inp, inp) ? this.ready : this.build(inp);
+    const data = { files: [r.file], title: "Tonight's champion: " + inp.name };
+    let can = false; try { can = !!(navigator.share && navigator.canShare && navigator.canShare(data)); } catch (e) {}
+    if (!can){ this.overlay(r); return; }
+    this.sharingAt = Date.now();
+    let pr; try { pr = navigator.share(data); } catch (e) { this.sharingAt = 0; this.overlay(r); return; }
+    Promise.resolve(pr).then(() => { this.sharingAt = 0; }, (e) => { this.sharingAt = 0; if (e && e.name === 'AbortError') return; this.overlay(r); });   /* cancelled = nothing */
+  },
+  overlay(r){
+    let o = document.getElementById('winShareOv');
+    if (!o){ o = document.createElement('div'); o.id = 'winShareOv'; o.className = 'ws-ov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Winner picture');
+      o.innerHTML = '<img alt="Winner picture"><div class="ws-line">Press and hold the picture to save or share it</div><button type="button" class="ws-close">Close</button>';
+      o.querySelector('.ws-close').addEventListener('click', () => this.close());
+      o.addEventListener('click', (e) => { if (e.target === o) this.close(); });
+      document.body.appendChild(o); }
+    o.querySelector('img').src = r.url; o.classList.add('open');
+  },
+  isOpen(){ const o = document.getElementById('winShareOv'); return !!o && o.classList.contains('open'); },
+  close(){ const o = document.getElementById('winShareOv'); if (o) o.classList.remove('open'); },
+  init(){
+    document.getElementById('winShareBtn').addEventListener('click', () => this.tap());
+    /* with the full-screen picture open, no key reaches the clock behind it (arrows, Space, M, T, …): a capture listener on
+       window runs before every other key listener. Escape closes the picture; Tab still moves focus; ⌘ / Ctrl shortcuts keep the browser's own action */
+    window.addEventListener('keydown', (e) => { if (!this.isOpen() || e.key === 'Tab') return;
+      if (e.key === 'Escape') this.close();
+      /* Enter / Space on the focused Close button keep the button's own action (it closes the picture); the clock still sees nothing */
+      const own = (e.key === 'Enter' || e.key === ' ') && e.target && e.target.closest && e.target.closest('#winShareOv button');
+      if (!e.metaKey && !e.ctrlKey && !own) e.preventDefault(); e.stopImmediatePropagation(); }, true);
+  }
+};
 
 /* ============================================================
    LEVELS — one list drives every level slide and every "Next up"
@@ -1821,6 +2194,7 @@ document.getElementById('setStartStack').addEventListener('change', (e) => {
 document.getElementById('resetAll').addEventListener('click', () => {
   if (!confirm('Reset blinds, players, photos and chips back to the defaults?')) return;
   try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+  try { localStorage.removeItem(winnerPhotos.KEY); } catch (e) {}   /* PREVIEW: the Winner-page photos go too */
   storeReady = false; location.reload();
 });
 
@@ -1894,15 +2268,15 @@ function makeChimeWav(){
 }
 class SoundFx {
   constructor(){
-    /* iPad: by default any sound from Safari STOPS other apps' audio (Spotify), and a paused Spotify
-       gets frozen by iPadOS. "ambient" makes the alert play OVER the music instead (iPadOS 17+).
-       Trade-off: ambient sounds follow the silent switch. */
+    /* PREVIEW: 'ambient' only while NOTHING sounds (the tap-time silent unlocks must never stop Spotify). Every sound plays
+       with the music paused and the session 'playback' (Silent Mode does not mute it): see musicDip. */
     try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
     this.muted = false; this.unlocked = false;
     this.audio = new Audio();
     this.audio.preload = 'auto';
     this.audio.setAttribute('playsinline', '');
     try { this.audio.src = makeChimeWav(); } catch (e) {}
+    this.audio._job = null; this.audio._try = false; musicDip.wire(this.audio);   /* PREVIEW: the beep reports to musicDip like the emoji players */
     this.btn = document.getElementById('muteBtn');
     this.btn.addEventListener('click', () => this.toggleMute());
     document.addEventListener('keydown', (e) => {
@@ -1918,27 +2292,25 @@ class SoundFx {
     this.applyBtn();
   }
   _unlock(){
-    const a = this.audio; if (this._unl || !a.paused) return;   /* one try at a time; never touch a beep that is playing */
-    const t = this._tok = (this._tok || 0) + 1; this._unl = true;
+    const a = this.audio; if (this._unl || !a.paused || a._job) return;   /* one try at a time; never touch a beep that is playing */
+    const t = this._tok = (this._tok || 0) + 1; this._unl = true; const ev = firstTap.tag();   /* PREVIEW: the Status line counts the first tap's unlock plays */
     try {
       a.muted = true;                                   /* silent unlock: never blip (or pause Spotify) on a tap */
       const p = a.play();
-      const done = () => { this._unl = false; this.unlocked = true; if (this._tok !== t) return;   /* a real beep took over: leave it */
-        a.pause(); a.currentTime = 0; a.muted = false; };
-      const bad = () => { this._unl = false; if (this._tok === t) a.muted = false; };   /* refused: the next tap tries again */
+      const done = () => { this._unl = false; this.unlocked = true; firstTap.res(ev, true); if (this._tok === t){ a.pause(); a.currentTime = 0; a.muted = false; }   /* a real beep took over: leave it */
+        if (typeof emojiSfx !== 'undefined') emojiSfx.hintOff('tap'); if (typeof musicDip !== 'undefined') musicDip.pump(); };
+      const bad = () => { this._unl = false; firstTap.res(ev, false); if (this._tok === t) a.muted = false; if (typeof musicDip !== 'undefined') musicDip.pump(); };   /* refused: the next tap tries again */
       if (p && p.then) this._p = p.then(done, bad); else done();
     } catch (e) { this._unl = false; a.muted = false; }
   }
-  toggleMute(){ this.muted = !this.muted; this.applyBtn(); if (this.muted){ try { this.audio.pause(); } catch(e){} const h = this._hold; this._hold = null; if (h) h.release();   /* beep stopped: music back now */
-    if (typeof emojiSfx !== 'undefined') emojiSfx.stop(); } }
+  toggleMute(){ this.muted = !this.muted; this.applyBtn(); if (this.muted){ try { this.audio.pause(); } catch(e){}   /* beep and emoji sounds stopped: music back now */
+    if (typeof musicDip !== 'undefined') musicDip.stopAll(() => true); } }
   applyBtn(){ setIcon(this.btn, this.muted ? 'mute' : 'sound'); this.btn.classList.toggle('off', this.muted); this.btn.title = this.muted ? 'Sound off (M)' : 'Sound on (M)'; }
-  /* session: 'ambient' = plays over other apps' music (muted by the iPad's silent mode);
-              'playback' = full alert, plays even on silent, but stops other apps' music */
-  playTransition(session){                               /* → the play() promise, or false when nothing will play */
+  /* PREVIEW: the beep itself; musicDip calls it inside a music pause (session already 'playback'). load() then play(). */
+  playTransition(){                                      /* → the play() promise, or false when nothing will play */
     if (this.muted) return false;
-    try { if (navigator.audioSession && session) navigator.audioSession.type = session; } catch (e) {}
     this._tok = (this._tok || 0) + 1;                    /* an unlock still on its way must not pause / mute this beep */
-    try { this.audio.muted = false; this.audio.volume = 1; this.audio.currentTime = 0; const p = this.audio.play(); if (p && p.then) p.then(() => { this.unlocked = true; }, () => {}); return p; } catch (e) { return false; }   /* a beep that played = unlocked too */
+    try { this.audio.load(); this.audio.muted = false; this.audio.volume = 1; const p = this.audio.play(); if (p && p.then) p.then(() => { this.unlocked = true; }, () => {}); return p; } catch (e) { return false; }   /* a beep that played = unlocked too */
   }
 }
 
@@ -2119,10 +2491,10 @@ const spotify = {
     try {
       const res = await fetch('https://accounts.spotify.com/api/token', { method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(params) });
-      if (!res.ok){ if (params.grant_type === 'refresh_token' && res.status === 400){ this.auth = null; this.save(); this.render(); this.syncSettings(); } return false; }
+      if (!res.ok){ if (params.grant_type === 'refresh_token' && res.status === 400){ this.auth = null; this.lostLogin = true; this.save(); this.render(); this.syncSettings(); } return false; }
       const j = await res.json();
       this.auth = { access: j.access_token, refresh: j.refresh_token || (this.auth && this.auth.refresh), exp: Date.now() + (j.expires_in || 3600) * 1000 - 60000 };
-      this.everConnected = true;
+      this.everConnected = true; if (this.lostLogin){ this.lostLogin = false; if (typeof emojiSfx !== 'undefined') emojiSfx.hintOff('login'); }
       this.save(); return true;
     } catch (e) { return false; }
   },
@@ -2131,10 +2503,11 @@ const spotify = {
     if (Date.now() > this.auth.exp && !(await this.tokenReq({ grant_type: 'refresh_token', refresh_token: this.auth.refresh, client_id: SPOTIFY_CLIENT_ID }))) return null;
     return this.auth && this.auth.access;
   },
-  async api(method, path, retry = true){
+  async api(method, path, retry = true, body){   /* PREVIEW: body (JSON) for the transfer-playback call */
     const t = await this.token(); if (!t) return { status: 0 };
-    let res; try { res = await fetch('https://api.spotify.com/v1' + path, { method, headers: { Authorization: 'Bearer ' + t } }); } catch (e) { return { status: 0 }; }
-    if (res.status === 401 && retry && this.auth){ this.auth.exp = 0; return this.api(method, path, false); }
+    const o = { method, headers: { Authorization: 'Bearer ' + t } }; if (body){ o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(body); }
+    let res; try { res = await fetch('https://api.spotify.com/v1' + path, o); } catch (e) { return { status: 0 }; }
+    if (res.status === 401 && retry && this.auth){ this.auth.exp = 0; return this.api(method, path, false, body); }
     if (res.status === 429) this.backoffUntil = Date.now() + (parseInt(res.headers.get('Retry-After') || '10', 10) * 1000);
     let data = null; if (res.status === 200 || res.status >= 400){ try { data = await res.json(); } catch (e) {} }   /* errors too: Spotify says WHY in { error: { reason } } */
     if (res.status >= 400){ const e = (data && data.error) || {}; this.lastError = { status: res.status, reason: e.reason || '', message: e.message || '', path, at: Date.now() }; }
@@ -2159,6 +2532,9 @@ const spotify = {
     this.busy = true; const t0 = Date.now();
     const r = await this.api('GET', '/me/player?additional_types=track,episode');      /* = currently playing + the device it plays on */
     this.polledAt = Date.now(); this.pollOk = r.status === 200 || r.status === 204;
+    if (this.pollOk){ this.rawPlaying = r.status === 200 && !!(r.data && r.data.is_playing);   /* PREVIEW: Spotify's own answer, unmasked */
+      if (typeof firstTap !== 'undefined') firstTap.reading(this.rawPlaying, t0);   /* PREVIEW: the first-tap net watches every read */
+      if (this.rawPlaying && typeof emojiSfx !== 'undefined') emojiSfx.hintOff('music'); }
     /* PREVIEW (fix 2): for 3 s after OUR "play" brought the music back, a poll may say playing but never paused (Spotify lags) */
     const backG = typeof musicDip !== 'undefined' && t0 - musicDip.backAt.pause < 3000 && !!(this.now && this.now.playing);
     /* a poll that overlaps our own music dip must not overrule it (Spotify reports OUR pause / OUR turned-down volume) */
@@ -2215,7 +2591,7 @@ const spotify = {
     this._softFor = url; img.src = url;
   },
   portrait(){ return window.matchMedia && matchMedia('(orientation: portrait)').matches; },
-  openSide(){ if (this.portrait() || document.body.classList.contains('tv-open')){ this.openBig(); return; } this.setView('side'); },
+  openSide(){ if (this.portrait() || document.body.classList.contains('tv-open') || document.body.classList.contains('hu-open')){ this.openBig(); return; } this.setView('side'); },
   setView(v){ musicState.view = v; saveState(); this.render(); },
   openBig(){ if (!this.now) return; const b = this.el('npBig'); b.classList.add('open'); b.setAttribute('aria-hidden', 'false'); this.render(); this.gameLine(); },
   closeBig(){ const b = this.el('npBig'); b.classList.remove('open'); b.setAttribute('aria-hidden', 'true'); },
@@ -2236,7 +2612,7 @@ const spotify = {
     card.classList.toggle('none', !on);
     document.body.classList.toggle('np-glow-on', on && musicState.glow && !!(n && n.artSmall));
     /* split view: only on level / next-up screens, in landscape, while 🎵 is showing */
-    const sl = document.querySelector('.slide.active'), side = on && musicState.view === 'side' && musicState.open && !this.portrait() && !document.body.classList.contains('tv-open');
+    const sl = document.querySelector('.slide.active'), side = on && musicState.view === 'side' && musicState.open && !this.portrait() && !document.body.classList.contains('tv-open') && !document.body.classList.contains('hu-open');
     document.body.classList.toggle('np-side-on', side);
     const live = side && !!(sl && sl.dataset.type);
     document.body.classList.toggle('np-side-live', live);
@@ -2265,6 +2641,7 @@ const spotify = {
     this.tickBar();
   },
   async control(action){
+    this.cmdAt = Date.now();                    /* PREVIEW: a music control (⏮ ⏯ ⏭, or the clock's ⏸ / ▶): the first-tap net leaves the music alone */
     const was = this.now && this.now.playing;
     const map = { previous: ['POST', '/me/player/previous'], next: ['POST', '/me/player/next'], play: ['PUT', '/me/player/play'], pause: ['PUT', '/me/player/pause'] };
     const [m, path] = map[action === 'toggle' ? (was ? 'pause' : 'play') : action] || [];
@@ -2293,7 +2670,7 @@ const spotify = {
     else if (!paused && this.pausedByClock){ this.pausedByClock = false;
       const p = this._clockPlayP = this.control('play'); p.finally(() => { if (this._clockPlayP === p) this._clockPlayP = null; }); }   /* fix 5: a beep right after waits for this play */
   },
-  disconnect(){ this.stop(); this.auth = null; this.now = null; this.name = ''; this.premium = null; this.save(); this.render(); this.syncSettings(); music.applyPanel(); },
+  disconnect(){ this.stop(); this.auth = null; this.lostLogin = false;   /* PREVIEW: a deliberate disconnect = no Spotify: sounds play in full */ this.now = null; this.name = ''; this.premium = null; this.save(); this.render(); this.syncSettings(); music.applyPanel(); },
   setStatus(t, cls){ const st = this.el('spStatus'); if (st){ st.textContent = t; st.className = 'set-row music-status' + (cls ? ' ' + cls : ''); } },
   syncSettings(){
     const c = this.connected();
@@ -2305,206 +2682,263 @@ const spotify = {
   }
 };
 /* ============================================================
-   LEVEL ALERT — the pips, with the music dipped around them:
-   1. Spotify on a speaker / computer → turn it down, pips, back up
-   2. Spotify on the iPad / phone (no remote volume there) + Premium →
-      pause, pips, play again straight away (~1.5 s gap)
-   3. otherwise → pips over the music (ambient; silent mode mutes)
+   SOUNDS AND THE MUSIC (PREVIEW, rule approved by Igor on 22 Nov 2026)
+   ONE way of playing: every clock sound (the emoji sounds and the level beep) plays with the music PAUSED (Spotify on
+   the iPad) or turned down (Spotify on a speaker / computer), and with the audio session 'playback', which the iPad's
+   Silent Mode does not mute. Never over the music, never 'ambient' while a sound sounds.
+   1. A sound comes: the music pauses (the pause is answered first, see PAUSE_WAIT), then the sound plays.
+   2. More sounds while paused play too, overlapping: 2 players per sound (since 25 Nov, was 4), a new play never takes a sounding player.
+   3. The music comes back only after the LAST sound has ended: "play" is sent from ONE place (close()), only when
+      nothing sounds, and nothing may start until the music is back and confirmed (or given up).
+   4. The pause is capped at CAP (10 s, counted from the pause being accepted): no new sound starts after it, the
+      sounding ones finish, then "play". Then at least MUSIC_MIN (2 s) of music before the next pause; sounds arriving
+      in between wait and play right after.
+   5. More than QMAX (6) waiting: the oldest waiting emoji is skipped and its phone is told. The level beep goes first
+      and is never skipped (it waits like the rest when it comes during the music's 2 s).
+   Window states: 'idle' → 'deciding' (reading Spotify / pause on its way) → 'open' (sounds start) → 'closing' (cap
+   reached: the sounding ones finish) → 'resuming' (music back + confirmed; nothing starts) → 'rest' (MUSIC_MIN) → 'idle'.
+   Decisions where the rule left room:
+   - pause not answered within PAUSE_WAIT (1.5 s): the sounds start anyway ('playback'); the "play" waits for the pause's
+     answer at the end. Answer 2xx / none / 5xx / 429 → play at the end; 403 → play only if the clock believed the music
+     was playing (our sound may have stopped it), else not; 404 / Premium required → no play.
+   - the clock believes no music plays: a state read that finished after the request counts, else ONE shared read
+     (max FRESH 0.5 s). Paused → no pause, no play. No answer → the pause is sent anyway (a 403 answer = it was paused).
+   - a sound refused / failed / not started within START_TO / not ended within its length + END_SLACK is over: the music
+     comes back as soon as nothing else sounds. One that did not start gets ONE more go (first in line, fresh load()). A sound needs a tap first (iPad): before it, no pause at all (hint shown).
+   - Spotify connected before but not controllable now (login lost; or no Premium while it shows playing): the sound
+     is dropped (a 'playback' sound would stop Spotify for good, 'ambient' is not allowed); the Status block says so.
+   - between windows the session goes back to 'ambient' (nothing sounds then): the tap-time silent unlocks must never
+     stop Spotify (as before; soundtest.html did the same for its silent probes).
    ============================================================ */
 const PIPS_MS = 1500;
-/* MUSIC DIP — shared by the level alert and the emoji sounds.
-   begin(ms) → a hold { mode, release } (or null when dropped). mode = the audio mode our sound should use:
-     speaker / computer → volume down to 25 %  → our sound plays over it ('ambient')
-     iPad / phone + Premium → pause             → our sound plays at full volume ('playback', even on silent)
-     otherwise → nothing to dip                 → 'ambient' over the music (or 'playback' when nothing plays)
-   The caller calls release() when its sound really ended (ended / error / play refused); each hold also
-   lets go by itself ms + 1.5 s later, so a lost event never keeps the music paused.
-   Rules: one dip at a time — begin and end run through ONE promise chain, so there is never a 2nd pause,
-   never a pause while the "play" is still on its way, never a play without our pause before it.
-   Several sounds share ONE dip; the music comes back ~150 ms after the LAST one ended.
-   PREVIEW music-safety rule (iPadOS puts a Spotify left paused to sleep within a few seconds, then "play" gets a 404):
-   a PAUSE dip lasts at most MAX = 2.85 s, counted from when the pause was SENT: at MAX - SAFE - TAIL every hold lets
-   go (2.55 s), the "play" goes out at MAX - SAFE (2.7 s) at the latest (a hard timer makes sure; SAFE = 150 ms
-   leaves room for a timer that fires up to 150 ms late), still-playing sounds simply
-   carry on over the music. A pause that Spotify answers only after that goes straight back to "play" (no tail; never
-   a "play" before the pause was answered). After the music is back from a pause dip, sounds within GAP (2 s) play
-   over it — no new pause — so a burst gives one pause, then at least 2 s of music.
-   A sound longer than LONG (2.7 s) never pauses the music: it plays over it (ambient). A volume dip (speaker /
-   computer) stays as before: up to VMAX = 9 s. A sound that would end after its PAUSE dip's limit plays at once,
-   over (the music comes back at the limit, the sound carries on) — never a wait, never a 2nd pause for it.
-   In a VOLUME dip such a sound still waits and plays in the next dip, ~2 s after the music is back (max 4 waiting;
-   the level alert jumps the queue). */
+const dipWait = ms => new Promise(r => setTimeout(r, ms));
 const musicDip = {
-  MAX: 2850, SAFE: 150, VMAX: 9000, LONG: 2700, TAIL: 150, GAP: 2000, QMAX: 4, RETRY404: 1000, RETRYP: 500,
-  mode: null, sfx: 'ambient', startedAt: 0, restoreVol: null, holds: new Set(), chain: Promise.resolve(), queue: [],
-  ending: null, flying: null, cancelWait: null, owedVol: null, backAt: { pause: 0, volume: 0 }, tailT: null, capT: null, hardT: null, qT: null,
+  CAP: 10000, MUSIC_MIN: 2000, QMAX: 6,                                   /* Igor's three limits */
+  PAUSE_WAIT: 1500, PAUSE_TO: 3000, FRESH: 500, START_TO: 1500, END_SLACK: 1500, TAIL: 150, CONFIRM: 1000, RETRYP: 500, CALL_TO: 8000, PLAYS_MAX: 9,
+  state: 'idle', kind: null, maybe: false, late: false, believed: null, pauseP: null, pauseRes: null, acceptedAt: 0, openedAt: 0, capAt: 0, pauseSentAt: 0, pausedPos: null, blockedWin: false,
+  waiting: [], sounding: new Set(), restoreVol: null, owedVol: null, backAt: { pause: 0, volume: 0 }, pauseOkAt: 0, netP: null, netBackAt: 0,
+  tailT: null, capT: null, restT: null, win: null, lastWin: null, lastResume: null, lastBeep: null, seq: 0,
   live(){ const sp = spotify; return sp.connected() && sp.now && sp.now.playing && !sp.now.gone; },
   /* did OUR dip (kind 'pause' / 'volume') cover a poll that started at t0? then the dip's state is the truth */
-  ours(kind, t0){ return this.mode === kind || this.ending === kind || this.backAt[kind] >= t0; },
-  run(fn){ this.chain = this.chain.then(fn).catch(() => {}); return this.chain; },
-  /* still(): is this sound still wanted? (asked again when a waiting sound's turn comes — e.g. muted meanwhile → no dip, no sound) */
-  begin(ms, front, still, noPause){ return new Promise(ok => this.run(() => this.join({ ms, front: !!front, ok, still, noPause: !!noPause }, false))); },
-  /* how long after startedAt every hold of THIS dip must have let go */
-  limit(){ return this.mode === 'volume' ? this.VMAX : this.MAX - this.SAFE - this.TAIL; },
-  /* a long sound: no dip at all, it plays over the music ('playback' only when a FRESH check says no music plays) */
-  async over(){ const m = this.live() ? 'ambient' : (await this.check()) === 'paused' ? 'playback' : 'ambient';
-    return { mode: m, over: true, done: false, release(){}, renew(){} }; },
-  /* PREVIEW (fix 1): the clock thinks no music plays — is that true NOW? 'playing' | 'paused' | 'unknown'.
-     Never connected in this page → 'paused' (as before: full sound). Otherwise: a poll that finished ≤ 1.5 s ago counts;
-     else poll now (one shared check, wait max 0.5 s). No fresh answer (slow, error, token refused) → 'unknown' → 'ambient'. */
-  async check(){
-    const sp = spotify;
-    if (sp._clockPlayP) await Promise.race([sp._clockPlayP, new Promise(r => setTimeout(r, 1500))]);   /* the clock's own ▶ (pause with clock) first */
-    if (this.live()) return 'playing';
-    if (!sp.everConnected) return 'paused';
-    if (!sp.connected()) return 'unknown';
-    if (!(sp.pollOk && Date.now() - sp.polledAt <= 1500)){
-      const t0 = Date.now();
-      await Promise.race([sp.poll(), new Promise(r => setTimeout(r, 500))]);
-      if (!(sp.pollOk && sp.polledAt >= t0)) return 'unknown';
-    }
-    return this.live() ? 'playing' : 'paused';
+  ours(kind, t0){ return (this.kind === kind && this.state !== 'idle' && this.state !== 'rest') || this.backAt[kind] >= t0; },
+  busy(){ return this.state !== 'idle' || this.waiting.length > 0 || this.sounding.size > 0; },
+  /* a Spotify call that always answers: no reply within CALL_TO = status 0 */
+  call(p){ return Promise.race([p, dipWait(this.CALL_TO).then(() => ({ status: 0, slow: true }))]); },
+  setSession(t){ try { if (navigator.audioSession && navigator.audioSession.type !== t) navigator.audioSession.type = t; } catch (e) {} },
+  /* every sound player (40 emoji players and the beep) reports here */
+  wire(a){
+    a.addEventListener('playing', () => { const j = a._job; if (!j || j.done || !j.started || a.muted || j.playingAt) return;
+      j.playingAt = Date.now(); clearTimeout(j.timer); j.timer = setTimeout(() => this.over(j, 'did not end'), j.len + this.END_SLACK); });
+    a.addEventListener('ended', () => { const j = a._job; if (j && !j.done && j.started) this.over(j, 'ended'); });
+    /* a player in error with no sound on it is NOT reloaded now: its next play does load() + play() anyway (and a tap's
+       unlock reloads it first). Fix round 2: 48 players reloading at once froze the iPad Simulator page for 120 s */
+    a.addEventListener('error', () => { const j = a._job; if (j && !j.done && j.started) this.over(j, 'MediaError' + (a.error ? a.error.code : '')); });
   },
-  /* would a new dip right now be a volume dip (speaker / computer), or is one on? */
-  volumeOk(){ const sp = spotify, d = sp.device;
-    return this.mode === 'volume' || (!this.mode && this.live() && !!(d && d.canVolume && d.volume != null && sp.premium !== false)); },
-  async join(q, drained){
-    const { ms, front, ok, still } = q;
-    if (still && !still()){ ok(null); return; }
-    if (q.noPause && this.mode === 'pause'){ ok(await this.over()); return; }   /* a long sound never joins a pause dip */
-    const dipping = this.mode === 'pause' || this.mode === 'volume';
-    if (this.mode === 'pause' && Date.now() + ms > this.startedAt + this.limit()){ ok(await this.over()); return; }   /* doesn't fit the pause dip: play now, over */
-    if ((dipping && Date.now() + ms > this.startedAt + this.limit()) || (!this.mode && !drained && this.queue.length)){
-      if (front) this.queue.unshift(q);                                     /* the level alert is never dropped */
-      else if (this.queue.length < this.QMAX) this.queue.push(q);
-      else ok(null);
-      return;
+  /* a sound wants to play: j = { e, n, len, pick() → a free player or null, want() → still wanted?, front, onSkip } */
+  request(j){ j.id = ++this.seq; j.at = Date.now();
+    if (j.front) this.waiting.unshift(j); else this.waiting.push(j);
+    while (this.waiting.length > this.QMAX){ const i = this.waiting.findIndex(x => !x.front); if (i < 0) break; const x = this.waiting.splice(i, 1)[0]; this.drop(x, 'skipped'); }
+    this.pump(); },
+  drop(j, why){ if (j.done) return; j.done = true; j.why = why; emojiSfx.note(j, false, why); if (why === 'skipped' && j.onSkip){ try { j.onSkip(); } catch (e) {} } },
+  pump(){
+    this.waiting = this.waiting.filter(j => { if (j.want && !j.want()){ this.drop(j, 'switched off'); return false; }
+      if (this.blockedWin && !j.beep && this.state !== 'idle'){ this.drop(j, 'music cannot be paused'); return false; } return true; });
+    if (this.state === 'idle'){ if (this.waiting.length) this.open(); return; }
+    if (this.state === 'open'){
+      if (Date.now() >= this.capAt){ this.state = 'closing'; }
+      else for (const j of this.waiting.slice()){ if (j.done || j.started || !this.waiting.includes(j) || !this.fits(j)) continue; const a = j.pick(); if (!a) continue; this.waiting.splice(this.waiting.indexOf(j), 1); this.start(j, a); }
+      if (this.state === 'open' && !this.sounding.size && this.waiting.length && !this.waiting.some(j => this.fits(j))) this.state = 'closing';   /* nothing sounds and nothing may start: music back now */
     }
-    /* the music is on its way back: wait max 1.5 s for that reply, ONCE per reply (later sounds don't wait again);
-       during a retry WAIT just re-join (Spotify is still dipped) */
-    if (this.ending === 'volume' && this.flying && this.mode !== 'resuming'){ await Promise.race([this.flying, new Promise(r => setTimeout(r, 1500))]); await null; }
-    if (this.ending === 'volume' && this.cancelWait){ const m = this.ending; this.cancelWait(); this.ending = null; this.mode = m; this.sfx = m === 'pause' ? 'playback' : 'ambient'; this.capped(); }
+    if ((this.state === 'open' && !this.waiting.length) || this.state === 'closing'){
+      if (!this.sounding.size){ clearTimeout(this.tailT); this.tailT = setTimeout(() => { if (!this.sounding.size && (this.state === 'closing' || (this.state === 'open' && !this.waiting.length))) this.close(); }, this.TAIL); }
+    }
+  },
+  /* the music is off at most this long for a retry wait: CAP + the longest sound + 0.1 s (was a fixed 12.7 s = 10 s + the old
+     2.6-s longest; 14.3 s with the 25 Nov sounds (🥢 4.18 s); 14.5 s = 14487 ms since 26 Nov, longest 🏛️ 4.39 s) */
+  get OFF_MAX(){ return this.CAP + Math.max(PIPS_MS, ...Object.values(SFX_MS)) + 100; },
+  /* near the cap a sound starts only if it ends (with START_SLACK for the engine's start delay and the tail) by
+     cap + the longest sound, so no pause is longer than CAP + the longest sound; later ones wait for the next pause */
+  START_SLACK: 500,
+  fits(j){ const longest = Math.max(PIPS_MS, ...Object.values(SFX_MS)); return Date.now() + j.len + this.START_SLACK + this.TAIL <= this.capAt + longest; },
+  /* a new window: decide what the music needs, then open */
+  async open(){
+    this.state = 'deciding';
+    /* PREVIEW: the first-tap net's play: no sound starts while it is unanswered (call() caps it at 8 s), then 2 s of music */
+    if (this.netP) await this.netP;
+    if (this.netBackAt && Date.now() < this.netBackAt + this.MUSIC_MIN) await dipWait(this.netBackAt + this.MUSIC_MIN - Date.now());
+    const t0 = Math.min(Date.now(), ...this.waiting.map(j => j.at)), sp = spotify;
+    this.kind = null; this.maybe = false; this.late = false; this.pauseP = null; this.pauseRes = null; this.acceptedAt = 0; this.pauseSentAt = 0; this.pausedPos = null; this.blockedWin = false;
+    const w = this.win = { at: Date.now(), how: '', sounds: 0, pausedMs: null, back: null, acceptMs: null };
+    if (sp._clockPlayP) await Promise.race([sp._clockPlayP, dipWait(1500)]);   /* the clock's own ▶ (pause music with the clock) first */
+    let v;
+    /* Spotify was connected but the clock cannot pause it now (login lost; or no Premium while it shows playing) */
+    const blocked = () => (sp.lostLogin && !sp.connected()) || (sp.premium === false && sp.connected() && sp.now && sp.now.playing && !sp.now.gone);
+    if (blocked()){ this.blocked(w, sp.connected() ? 'Spotify plays but needs Premium to pause' : 'Spotify login lost'); return; }
+    if (!sp.everConnected || !sp.connected() || sp.premium === false) v = 'none';
+    else v = await this.fresh(t0);                                         /* ALWAYS a read that is not older than the request */
+    this.believed = v;
+    if (v === 'none' || v === 'paused'){ this.kind = 'none'; w.how = v === 'none' ? 'no pause (Spotify not connected)' : 'no pause (Spotify not playing)'; this.openNow(); return; }
+    const d = sp.device;
+    if (v === 'playing' && d && d.canVolume && d.volume != null){   /* speaker / computer: turn it down instead */
+      const vol = this.owedVol != null ? this.owedVol : d.volume, r = await this.call(sp.api('PUT', '/me/player/volume?volume_percent=' + Math.round(Math.min(vol, 100) * 0.25)));
+      if (r.status >= 200 && r.status < 300){ this.kind = 'volume'; this.restoreVol = vol; this.acceptedAt = Date.now(); w.how = 'music turned down'; this.openNow(); return; }
+    }
+    this.kind = 'pause'; const sent = this.pauseSentAt = Date.now();
+    /* the pause request has its own time limit (PAUSE_TO, 3 s): no answer by then = "no answer" */
+    const p = this.pauseP = Promise.race([sp.api('PUT', '/me/player/pause').catch(() => ({ status: 0 })), dipWait(this.PAUSE_TO).then(() => ({ status: 0, slow: true }))]).then(r => { this.pauseRes = r; return r; });
+    const r = await Promise.race([p, dipWait(this.PAUSE_WAIT).then(() => null)]);
+    if (!r){ this.late = true; w.how = 'pause sent, no answer in 1.5 s: sounds started'; this.openNow();
+      p.then(r => { w.acceptMs = Date.now() - sent; this.onPause(r, true); }); return; }
+    w.acceptMs = Date.now() - sent;
+    if (r.status === 0 && sp.lostLogin && !sp.connected()){ this.blocked(w, 'Spotify login lost'); return; }   /* the pause never left: the token was refused */
+    this.onPause(r, false);
+    this.openNow();
+  },
+  /* the music cannot be paused: emoji sounds are dropped (never 'ambient', and a 'playback' sound would stop Spotify), the
+     clock face says why; the LEVEL BEEP still sounds, without a pause (it may stop the music: the clock then says so) */
+  blocked(w, why){ w.how = 'no emoji sounds (' + why + ')'; this.waiting = this.waiting.filter(j => { if (j.beep) return true; this.drop(j, 'music cannot be paused'); return false; });
+    emojiSfx.hint(why === 'Spotify login lost' ? 'Sounds off: Spotify login lost. ⚙️ → Music → Reconnect' : 'Sounds off: Spotify needs Premium to pause the music', 'login');
+    if (this.waiting.length){ this.blockedWin = true; this.kind = 'none'; w.how += ', level beep without a pause'; w.blocked = why; this.openNow(); return; }
+    this.lastWin = w; this.state = 'idle'; this.kind = null; this.pump(); },
+  /* is the music playing NOW? A read that finished after t0 (the oldest waiting request) counts, else ONE shared read
+     (max FRESH 0.5 s). Spotify's own is_playing (not the card's display state). 'playing' | 'paused' | 'unknown' */
+  async fresh(t0){ const sp = spotify;
+    if (!(sp.pollOk && sp.polledAt >= t0)){ await Promise.race([sp.poll(), dipWait(this.FRESH)]); if (!(sp.pollOk && sp.polledAt >= t0)) return 'unknown'; }
+    /* Spotify lags after OUR play: for 3 s after the music came back a "paused" read is not believed (a pause sent then
+       gets 403 if it really was paused, and a 403 is never followed by a play) */
+    if (!sp.rawPlaying && this.backAt.pause && Date.now() - this.backAt.pause < 3000) return 'unknown';
+    return sp.rawPlaying ? 'playing' : 'paused'; },
+  /* the pause's answer: is it ours to resume? Only a 2xx, or no clear answer when a fresh read just before said playing */
+  onPause(r, late){ const sp = spotify, st = r.status, w = this.win;
+    if (st >= 200 && st < 300){ sp.premium = true; this.kind = 'pause'; this.pauseOkAt = Date.now(); if (!late) this.acceptedAt = Date.now(); if (w) w.how = late ? w.how + ', pause accepted late' : 'music paused';
+      sp.api('GET', '/me/player?additional_types=track,episode').then(s => { if (s.status === 200 && s.data && !s.data.is_playing) this.pausedPos = s.data.progress_ms; });   /* where the clock paused it (fix: tell the user's own pause later) */
+      return; }
+    if (st === 403 && spPremiumRequired(r)){ sp.premium = false; sp.save(); sp.render(); this.kind = 'none'; if (w) w.how = 'no pause (Premium needed)'; return; }
+    if (st === 403){ this.kind = 'none'; setTimeout(() => sp.poll(), 700); if (w) w.how = (late ? w.how + ', ' : '') + 'no pause (Spotify was not playing, 403): no play afterwards'; return; }   /* refused: never followed by a play */
+    if (st === 404){ this.kind = 'none'; if (w) w.how = 'no pause (Spotify asleep, 404)'; return; }
+    /* 0 / 5xx / 429: maybe paused. Play at the end only if the fresh read before the pause said playing */
+    if (this.believed === 'playing'){ this.kind = 'pause'; this.maybe = true; this.pauseOkAt = Date.now(); if (w) w.how = (late ? w.how + ', ' : '') + 'pause answer ' + st + ' (maybe paused, it was playing)'; }
+    else { this.kind = 'none'; this.unsure = true; if (w) w.how = (late ? w.how + ', ' : '') + 'pause answer ' + st + ' (not known to be playing: left as it is)'; }
+  },
+  openNow(){ this.state = 'open'; this.openedAt = Date.now(); this.capAt = (this.acceptedAt || this.openedAt) + this.CAP;
+    this.setSession('playback');                                          /* nothing sounds yet: the only moment it changes */
+    clearTimeout(this.capT); this.capT = setTimeout(() => this.pump(), Math.max(0, this.capAt - Date.now()) + 5);
+    this.pump(); },
+  /* load() then play() on a free player (soundtest.html "load() + play": 18 of 18 full on the iPad) */
+  start(j, a){ const w = this.win; j.a = a; a._job = j; j.started = true; j.startAt = Date.now(); this.sounding.add(j); if (w) w.sounds++;
+    if (j.info) { j.info.dip = this.kind === 'none' ? 'none' : this.kind; j.info.session = 'playback'; }   /* the session every clock sound plays with */
     clearTimeout(this.tailT);
-    if (this.ending){ this.mode = 'resuming'; this.sfx = 'ambient'; }    /* "play" still on its way: play over (the music may be back) */
-    else if (!this.mode){
-      const v = this.live() && !spotify._clockPlayP ? 'playing' : await this.check();
-      if (this.mode){ ok(this.hold(ms)); return; }                       /* (another sound set the mode while we checked) */
-      if (v === 'paused'){ this.mode = 'none'; this.sfx = 'playback'; }  /* fresh answer: no music to protect → full sound */
-      else if (v === 'unknown'){ this.mode = 'none'; this.sfx = 'ambient'; }   /* no fresh answer: never 'playback' on a guess */
-      else if (Date.now() - this.backAt.pause < this.GAP){ ok(await this.over()); return; }   /* music just came back: 2 s of music before any new pause */
-      else await this.start(q.noPause);
+    j.timer = setTimeout(() => this.over(j, 'did not start'), this.START_TO);
+    try { let p; if (j.beep) p = sound.playTransition(); else { a.load(); a.muted = false; a.volume = 1; p = a.play(); }
+      if (p && p.then) p.then(() => { a._ok = true; if (j.beep) sound.unlocked = true; emojiSfx.note(j, true); emojiSfx.hintOff('tap'); },
+        x => { if (j.done) return; emojiSfx.note(j, false, (x && x.name) || 'Error'); this.over(j, 'refused'); });   /* (already over, e.g. 'did not start': its own pause() aborted it) */
+      else if (p === false) this.over(j, 'refused');
+    } catch (x) { emojiSfx.note(j, false, x.name || 'Error'); this.over(j, 'refused'); } },
+  /* this sound is over (ended / refused / failed / timed out / stopped): free its player */
+  over(j, why){ if (j.done) return; j.done = true; j.why = why; clearTimeout(j.timer); this.sounding.delete(j);
+    const a = j.a; if (a && a._job === j){ a._job = null; if (why !== 'ended'){ try { if (!a.paused) a.pause(); } catch (e) {} }
+      if (/^MediaError/.test(why)){ try { a.load(); } catch (e) {} } }
+    /* a play that never reached "playing" (seen on the simulator for the first sounds right after the tap, while the players
+       load: 49 then, 41 since 25 Nov) gets ONE more go, first in line, on a freshly loaded player; it is over for the music either way */
+    if (why === 'did not start' && !j.retried && !j.beep && (!j.want || j.want())){ const r = Object.assign({}, j, { retried: true, done: false, started: false, playingAt: 0, a: null, timer: null, noted: false });
+      this.waiting.unshift(r); this.pump(); return; }
+    if (why !== 'ended') emojiSfx.note(j, false, why);
+    this.pump(); },
+  /* mute / Emoji sounds off: stop the sounding ones now (filter = which), the waiting ones are dropped by pump() */
+  stopAll(which){ [...this.sounding].filter(which).forEach(j => { try { j.a.pause(); } catch (e) {} this.over(j, 'stopped'); }); this.pump(); },
+  /* the last sound is over: the music comes back (the ONLY place a sound's "play" / volume restore is sent; the one other
+     automatic "play" is firstTap's safety net, once per page load, see below emojiSfx) */
+  async close(){
+    if (this.sounding.size || (this.state !== 'open' && this.state !== 'closing')) return;
+    this.state = 'resuming'; clearTimeout(this.capT); const w = this.win;
+    let back = false;
+    if (this.kind === 'pause' && this.pauseP && !this.pauseRes) await this.pauseP;   /* never a play before the pause's answer (it has its own 3-s limit) */
+    if (this.kind === 'pause'){ this.setSession('ambient'); await dipWait(300); back = await this.resume(); }   /* let go of the iPad's audio BEFORE asking Spotify to play: a play sent while the page still holds 'playback' put Spotify to sleep on Igor's iPad (no active device); Link B, 25 Nov: 17 of 17 restarts on the first try */
+    else if (this.kind === 'volume') back = await this.restore();
+    /* "Last pause": the real time from the pause (sent) to the music being back (play accepted) or given up */
+    if (w) w.pausedMs = ((this.lastResume && this.lastResume.okAt && this.lastResume.at >= (this.pauseSentAt || this.openedAt)) ? this.lastResume.okAt : Date.now()) - (this.pauseSentAt || this.acceptedAt || this.openedAt);
+    if (w) w.back = this.kind === 'none' ? 'nothing to bring back' : (this.lastResume && this.lastResume.text) || '';
+    if (w && w.blocked) emojiSfx.hint('The level beep may have stopped the music: press play in the Spotify app' + (w.blocked === 'Spotify login lost' ? ' · Spotify login lost: ⚙️ → Music → Reconnect' : ''), 'music');
+    if (this.unsure){ this.unsure = false; emojiSfx.hint('The music may be paused: press play in the Spotify app', 'music'); }
+    this.lastWin = w; this.setSession('ambient');                        /* nothing sounds now */
+    if (this.kind === 'pause' || this.kind === 'volume'){
+      this.state = 'rest'; const t = Math.max(0, (this.lastResume && this.lastResume.okAt ? this.lastResume.okAt : Date.now()) + this.MUSIC_MIN - Date.now());
+      clearTimeout(this.restT); this.restT = setTimeout(() => { this.state = 'idle'; this.kind = null; this.pump(); }, t);
+    } else { this.state = 'idle'; this.kind = null; this.pump(); }
+    return back;
+  },
+  /* tries a call up to 3 times on no answer / 429 / 5xx (0.5 s apart; a 429 waits Retry-After, 1 to 5 s) */
+  async tries(fn){ let r; for (let i = 0; i < 3; i++){ r = await fn(); if (!(r.status === 0 || r.status === 429 || r.status >= 500)) return r;
+      const want = r.status === 429 ? Math.min(5000, Math.max(1000, spotify.backoffUntil - Date.now())) : this.RETRYP;
+      if (i < 2) await dipWait(this.offBy ? Math.max(0, Math.min(want, this.offBy - Date.now())) : want); } return r; },   /* never past OFF_MAX (CAP + the longest sound + 0.1 s, 14.5 s since 26 Nov) for a wait */
+  /* bring the music back after a pause: plain play, then play with device_id, then transfer playback with play: true.
+     After a 2xx a state read CONFIRM (1 s) later must say playing, else the next step. A 403 on a later step (or when the
+     pause was only "maybe") = Spotify already plays. No answer = stop trying (network). Last resort: the card shows Paused, tap ▶. */
+  async resume(){
+    const sp = spotify, d = sp.device, id = d && d.id, maybe = this.maybe; let plays = 0;
+    const R = this.lastResume = { at: Date.now(), steps: [], reply: null, text: '', okAt: 0, pauseToPlay: this.acceptedAt ? (Date.now() - this.acceptedAt) / 1000 : null };
+    this.offBy = (this.pauseSentAt || this.openedAt) + this.OFF_MAX; const pausedPos = this.pausedPos; let user = false;
+    const put = (path, body) => { if (plays >= this.PLAYS_MAX) return Promise.resolve({ status: -1 }); plays++; return this.call(sp.api('PUT', path, true, body)); };
+    const steps = [['plain play', () => put('/me/player/play')], ['play with device_id', id ? () => put('/me/player/play?device_id=' + encodeURIComponent(id)) : null],
+      ['transfer playback', id ? () => put('/me/player', { device_ids: [id], play: true }) : null]];
+    let ok = false;
+    /* fix round 2: before the play, ONE state read (max FRESH 0.5 s): the track moved on from where the clock paused it =
+       somebody used Spotify during the pause (play, then pause, in the app): send nothing, leave it as it is.
+       No answer (or no position recorded) = as before: play */
+    if (sp.connected() && pausedPos != null){
+      const s = await Promise.race([sp.api('GET', '/me/player?additional_types=track,episode').catch(() => ({ status: 0 })), dipWait(this.FRESH).then(() => ({ status: 0, slow: true }))]);
+      if (s.status === 200 && s.data && typeof s.data.progress_ms === 'number' && s.data.progress_ms > pausedPos + 150){
+        R.steps.push('state: moved on, used in Spotify'); R.text = 'used in Spotify during the pause (left as it is, no play)'; R.plays = 0; this.offBy = 0; R.okAt = Date.now();
+        if (sp.now){ sp.now.playing = !!s.data.is_playing; sp.render(); } setTimeout(() => sp.poll(), 800); return true; }
     }
-    ok(this.hold(ms));
-  },
-  /* our sound waits at most ~1.5 s for Spotify: if the pause / volume reply is slower, the sound plays over the music
-     ('ambient') and the dip counts from when Spotify finally says yes (then the music comes back after the last sound) */
-  async start(noPause){
-    this.mode = 'starting'; this.sfx = 'ambient'; let late = false;
-    const job = this.ask(noPause).then(() => { if (late && !this.holds.size) this.idle(); });
-    await Promise.race([job, new Promise(r => setTimeout(() => { late = true; r(); }, 1500))]);
-  },
-  async ask(noPause){
-    const sp = spotify, d = sp.device;
-    if (d && d.canVolume && d.volume != null && sp.premium !== false){
-      const v = this.owedVol != null ? this.owedVol : d.volume, r = await sp.api('PUT', '/me/player/volume?volume_percent=' + Math.round(Math.min(v, 100) * 0.25));
-      if (r.status >= 200 && r.status < 300){ this.mode = 'volume'; this.sfx = 'ambient'; this.restoreVol = v; this.capped(); return; }
-    }
-    if (sp.premium !== false && !noPause){
-      const t = Date.now(), r = await sp.api('PUT', '/me/player/pause');   /* the pause dip counts from when the pause was SENT */
-      if (r.status >= 200 && r.status < 300){ sp.premium = true; this.mode = 'pause'; this.sfx = 'playback'; this.maybe = false; this.capped(t); return; }
-      /* PREVIEW (fix 3): no answer / 5xx = MAYBE paused: play over ('ambient'), end it like a pause dip, send the "play" */
-      if (r.status === 0 || r.status >= 500){ this.mode = 'pause'; this.sfx = 'ambient'; this.maybe = true; this.capped(t); return; }
-      if (r.status === 403){ if (spPremiumRequired(r)){ sp.premium = false; sp.save(); sp.render(); } else setTimeout(() => sp.poll(), 700); }
-    }
-    this.mode = 'none'; this.sfx = 'ambient';                              /* couldn't dip: play over the music */
-  },
-  capped(t){ this.startedAt = t || Date.now(); clearTimeout(this.capT); clearTimeout(this.hardT);
-    this.capT = setTimeout(() => [...this.holds].forEach(h => h.release()), Math.max(0, this.startedAt + this.limit() - Date.now()));
-    /* pause dip: the "play" goes out at MAX - SAFE at the latest, whatever the holds / tail / chain are doing
-       (a late pause answer → at once) */
-    if (this.mode === 'pause') this.hardT = setTimeout(() => this.hardEnd(), Math.max(0, this.startedAt + this.MAX - this.SAFE - Date.now())); },
-  hardEnd(){ if (this.mode !== 'pause') return; [...this.holds].forEach(h => h.release()); clearTimeout(this.tailT); this.end(); },
-  hold(ms){
-    const h = { mode: this.sfx, done: false, t: null };
-    h.renew = (n) => { if (h.done) return; clearTimeout(h.t); h.t = setTimeout(h.release, n + 1500); };
-    h.release = () => { if (h.done) return; h.done = true; clearTimeout(h.t); this.holds.delete(h); if (!this.holds.size) this.idle(); };
-    this.holds.add(h); h.renew(ms); return h;
-  },
-  /* the last of our sounds is over */
-  idle(){
-    try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
-    if (this.mode === 'starting' || this.mode === 'resuming') return;      /* Spotify hasn't answered yet: start() / resume() ends it */
-    if (this.mode === 'none'){ this.mode = null; if (this.queue.length) this.later(0); return; }
-    clearTimeout(this.tailT); this.tailT = setTimeout(() => this.run(() => this.end()), this.TAIL);
-  },
-  /* ends the dip; the resume runs OUTSIDE the chain so it never holds back a new sound */
-  async end(){
-    if (this.holds.size || (this.mode !== 'pause' && this.mode !== 'volume')) return;
-    const m = this.mode; clearTimeout(this.capT); clearTimeout(this.hardT);
-    this.ending = m; this.mode = null; this.resume(m);
-  },
-  /* bring the music back; no answer / 429 / 5xx → try twice more (pause: 0.5 s apart, volume: 1.5 s; a 429 waits Retry-After, max 5 s).
-     A "play" that gets 404 (no active device: iPadOS froze Spotify) is tried ONCE more 1 s later (plain play, then the
-     device_id form on a 404 again). Volume dip: a sound that comes in meanwhile re-joins the dip instead (the music is
-     still turned down), and the resume is sent after it. Pause dip: sounds that come in meanwhile play over, the
-     retries go on (never a longer pause). */
-  /* PREVIEW (fix 4): pause dip — a 403 that is not "Premium required" is retried like 0 / 429 / 5xx; after the last
-     failure ONE poll, and if Spotify says paused on our device, ONE last play. A dip whose pause got no answer / 5xx
-     ("maybe paused") takes a 403 as "already playing" = fine.
-     MOST play calls one resume can send: 3 tries + 1 extra try 1 s after a 404, each try = play + play?device_id on a 404
-     = 8, plus the 1 last play = 9 (PLAYS_MAX; a counter stops it there whatever happens). */
-  PLAYS_MAX: 9,
-  async resume(m){
-    const sp = spotify, d = sp.device, maybe = m === 'pause' && this.maybe; this.maybe = false; let plays = 0;
-    const play = q => { if (plays >= this.PLAYS_MAX) return Promise.resolve({ status: -1 }); plays++; return sp.api('PUT', '/me/player/play' + (q || '')); };
-    const send = m === 'volume' ? () => sp.api('PUT', '/me/player/volume?volume_percent=' + this.restoreVol)
-      : async () => { const b = await play(); return b.status === 404 && d && d.id ? play('?device_id=' + encodeURIComponent(d.id)) : b; };
-    let again404 = m === 'pause';
-    this.lastResume = { at: Date.now(), pauseToPlay: m === 'pause' ? (Date.now() - this.startedAt) / 1000 : null, reply: null };
-    for (let i = 0; ; i++){
-      this.flying = send(); let back = await this.flying; this.flying = null;
-      const st = back.status, r403 = st === 403 && !spPremiumRequired(back);
-      if (maybe && r403) back = { status: 204 };                            /* a play to a Spotify already playing: fine */
-      let ok = back.status >= 200 && back.status < 300;
-      const retry = !ok && i < 2 && (back.status === 0 || back.status === 429 || back.status >= 500 || (m === 'pause' && r403));
-      if (!ok && back.status === 404 && again404){ again404 = false; i--; await new Promise(r => setTimeout(r, this.RETRY404)); continue; }
-      if (retry && this.holds.size && m === 'volume'){ this.ending = null; this.mode = m; this.sfx = m === 'pause' ? 'playback' : 'ambient'; this.capped(); return; }
-      if (retry){
-        const go = await new Promise(r => { const t = setTimeout(() => r(true), back.status === 429 ? Math.min(5000, Math.max(1000, sp.backoffUntil - Date.now())) : m === 'pause' ? this.RETRYP : 1500);
-          this.cancelWait = () => { clearTimeout(t); r(false); }; });
-        this.cancelWait = null; if (!go) return;                            /* a sound re-joined the dip */
-        continue;
+    if (sp.connected()) for (let k = 0; k < steps.length && !ok; k++){
+      const [how, fn] = steps[k]; if (!fn) continue;
+      const r = await this.tries(fn); R.steps.push(how + ' ' + r.status); if (R.reply == null) R.reply = r.status;
+      if (r.status === 403 && spPremiumRequired(r)){ sp.premium = false; sp.save(); sp.render(); break; }
+      if (r.status === 403 && (maybe || k > 0)){ ok = true; R.text = how + ' 403 (already playing)'; break; }
+      if (r.status >= 200 && r.status < 300){
+        R.okAt = Date.now(); await dipWait(this.CONFIRM);
+        const s = await this.call(sp.api('GET', '/me/player?additional_types=track,episode'));
+        if (s.status === 200 && s.data && s.data.is_playing){ ok = true; R.text = how + ' ' + r.status + ', confirmed playing'; break; }
+        if (s.status === 0){ ok = true; R.text = how + ' ' + r.status + ' (not confirmed: no answer)'; break; }
+        /* not playing, but the track moved on from where the clock paused it: the play took and someone paused it since.
+           That pause is the user's: stop, no retry */
+        if (s.status === 200 && s.data && pausedPos != null && s.data.progress_ms > pausedPos + 150){ user = true; R.text = how + ' ' + r.status + ', then paused in Spotify (left paused)'; break; }
+        R.steps.push('state: not playing'); continue;
       }
-      if (!ok && m === 'pause' && plays < this.PLAYS_MAX){                  /* last chance: is Spotify paused on OUR device? then one last play */
-        const q = await sp.api('GET', '/me/player?additional_types=track,episode');
-        if (q.status === 200 && q.data && !q.data.is_playing && q.data.device && (!d || q.data.device.id === d.id)){ back = await play(); ok = back.status >= 200 && back.status < 300; }
-      }
-      this.lastResume.reply = back.status; this.lastResume.plays = plays;
-      this.ending = null;
-      if (m === 'volume'){ if (ok){ if (d) d.volume = this.restoreVol; this.owedVol = null; this.backAt.volume = Date.now(); } else this.owedVol = this.restoreVol; }   /* still owed: the next dip restores THIS, not the lowered level */
-      else if (ok){ this.backAt.pause = Date.now();
-        if (sp.now){ if (!sp.now.playing) sp.now.at = Date.now(); sp.now.playing = true; sp.now.gone = false; sp.render(); } }
-      else if (sp.now){ sp.now.playing = false; sp.render(); }            /* music stayed paused: show it, tap ▶; the next sound sends no pause */
-      if (this.mode === 'resuming') this.mode = this.holds.size ? 'none' : null;
-      setTimeout(() => sp.poll(), 800);
-      if (this.queue.length) this.later(this.GAP);
-      return;
+      if (r.status === 0 || r.status === -1){ R.text = how + ': no answer'; break; }
+      if (r.status === 404 && k === 1) await dipWait(1000);                  /* a frozen Spotify gets a second before the transfer */
     }
+    R.plays = plays; this.offBy = 0;
+    if (user){ R.okAt = R.okAt || Date.now(); if (sp.now){ sp.now.playing = false; sp.render(); } setTimeout(() => sp.poll(), 800); return true; }
+    if (ok){ R.okAt = R.okAt || Date.now(); this.backAt.pause = Date.now(); if (sp.now){ if (!sp.now.playing) sp.now.at = Date.now(); sp.now.playing = true; sp.now.gone = false; sp.render(); } }
+    else { if (!R.text) R.text = 'music stayed paused (' + R.steps.join(', ') + ')'; else R.text = 'music stayed paused (' + R.text + ')'; if (sp.now){ sp.now.playing = false; sp.render(); }
+      /* never a silent stop: the clock face says the music is paused (the card may be hidden when the login is gone) */
+      emojiSfx.hint('The music is paused: press play in the Spotify app' + (sp.lostLogin && !sp.connected() ? ' · Spotify login lost: ⚙️ → Music → Reconnect' : ''), 'music'); }
+    setTimeout(() => sp.poll(), 800);
+    return ok;
   },
-  /* the sounds that didn't fit start the next dip */
-  later(ms){ clearTimeout(this.qT); this.qT = setTimeout(() => { this.queue.splice(0).forEach(q => this.run(() => this.join(q, true))); }, ms); }
+  async restore(){ const sp = spotify, d = sp.device, R = this.lastResume = { at: Date.now(), steps: [], reply: null, text: '', okAt: 0, pauseToPlay: null };
+    const r = await this.tries(() => this.call(sp.api('PUT', '/me/player/volume?volume_percent=' + this.restoreVol))); R.reply = r.status;
+    const ok = r.status >= 200 && r.status < 300;
+    if (ok){ if (d) d.volume = this.restoreVol; this.owedVol = null; this.backAt.volume = Date.now(); R.okAt = Date.now(); R.text = 'volume back ' + r.status; }
+    else { this.owedVol = this.restoreVol; R.text = 'volume not restored (' + r.status + '), owed ' + this.restoreVol; }   /* still owed: the next dip restores THIS, not the lowered level */
+    return ok; },
+  /* the Status block's "Music pause:" line */
+  describe(){ const s = this.state, k = this.kind, n = this.sounding.size, q = this.waiting.length;
+    if (s === 'idle') return 'idle' + (q ? ', ' + q + ' waiting' : '');
+    const what = k === 'pause' ? 'music paused' : k === 'volume' ? 'music turned down' : k === 'none' ? 'no pause needed' : 'asking Spotify';
+    return { deciding: 'asking Spotify', open: what, closing: what + ', 10-s limit reached', resuming: 'bringing the music back', rest: 'music back (2 s before the next pause)' }[s]
+      + ', ' + n + ' sounding, ' + q + ' waiting'; }
 };
 async function levelAlert(){
   if (sound.muted) return;
+  { const cs = presentation.slides[presentation.current]; if (cs && cs.classList.contains('winner')) return; }   /* PREVIEW: no beep on the Winner page */
   const sp = spotify, b = musicDip.lastBeep = { at: Date.now(), thought: !sp.connected() ? 'not connected' : (sp.now && sp.now.playing && !sp.now.gone ? 'playing' : 'paused'),
     pollAge: sp.polledAt ? Math.round((Date.now() - sp.polledAt) / 1000) : null, dip: null, session: null };
-  const h = await musicDip.begin(PIPS_MS + 150, true, () => !sound.muted); if (!h) return;
-  b.dip = h.over ? 'over' : musicDip.mode === 'pause' || musicDip.mode === 'volume' ? musicDip.mode : 'none'; b.session = h.mode;
-  if (sound._unl) await Promise.race([sound._p, new Promise(r => setTimeout(r, 300))]);   /* its silent unlock (this same tap) is on its way: let it settle, max 0.3 s */
-  if (sound.muted){ h.release(); return; }
-  const a = sound.audio; sound._hold = h; a.addEventListener('ended', h.release, { once: true }); a.addEventListener('error', h.release, { once: true });   /* mute releases it too */
-  const p = sound.playTransition(h.mode);
-  if (p === false) h.release(); else if (p && p.catch) p.catch(h.release);
+  if (!(await emojiSfx.whenReady(() => sound.unlocked))){ b.dip = 'no tap yet'; emojiSfx.hint(); return; }   /* its own player is not unlocked (iPad: no tap yet): no pause */
+  const a = sound.audio;
+  musicDip.request({ beep: true, e: '🔔', n: 'beep', len: PIPS_MS, front: true, info: b, want: () => !sound.muted, pick: () => (a._job || sound._unl) ? null : a });
 }
 
 window.onSpotifyIframeApiReady = (IFrameAPI) => { music.api = IFrameAPI; if (music.uri && !music.ctrl) music.create(); };
@@ -2621,6 +3055,87 @@ const tableView = {
 };
 
 /* ============================================================
+   PREVIEW: HEADS UP from the bottom bar — opens OVER the running level (like the table view): the level slide stays
+   the clock's slide, so its time keeps running, it runs out as usual (beep, 5-s Next up, next level), pause works and
+   the phones keep showing the level. The page shows the live level, time and blinds. The second tap or Clock = back.
+   With no level running (cover / winner) the button goes to the plain Heads up slide.
+   ============================================================ */
+const headsUp = {
+  t: null,
+  el(id){ return document.getElementById(id); },
+  isOpen(){ return document.body.classList.contains('hu-open'); },
+  onSlide(){ return presentation.slides[presentation.current] === this.el('huSlide'); },
+  running(){ const sl = presentation.slides[presentation.current]; return !!(sl && sl.dataset.type && clock.activeSlide === sl); },
+  toggle(){ if (this.isOpen()) this.close(); else this.open(); },
+  open(){
+    if (this.onSlide()) return;                                  /* already showing (the real Heads up slide) */
+    huEnter(); renderHeadsUp();
+    if (!this.running()){ const hi = presentation.slides.indexOf(this.el('huSlide')); if (hi >= 0) presentation.goTo(hi); this.sync(); return; }
+    if (tableView.isOpen()) tableView.close();
+    document.body.classList.add('hu-open');
+    this.tick(); clearInterval(this.t); this.t = setInterval(() => this.tick(), 250);
+    this.sync(); if (typeof spotify !== 'undefined') spotify.render();
+  },
+  close(){
+    if (!this.isOpen()) return;
+    document.body.classList.remove('hu-open'); clearInterval(this.t); this.t = null;
+    this.sync(); if (typeof spotify !== 'undefined') spotify.render();
+  },
+  /* after every slide change: on a screen with no level (cover / Heads up / winner) the overlay is dropped
+     (a last level that runs out under it lands on the real Heads up slide = the same page); arriving at the
+     real Heads up slide picks the players like opening it does */
+  slideChanged(){
+    const sl = presentation.slides[presentation.current];
+    if (sl && !sl.dataset.type){ const was = this.isOpen(); this.close(); if (this.onSlide() && !was){ huEnter(); renderHeadsUp(); } }
+    if (sl && sl.classList.contains('winner')) this.enterWinner();
+    this.sync();
+  },
+  /* PREVIEW: the Winner page — whatever way it was reached (the Winner button, ⏭, an arrow key, the dots): the overlay is closed
+     and nothing runs there any more: no level timer, no tick, no beep, no Next up (the slide change already dropped the clock's
+     slide; this makes it certain). The phones then get the no-timer state ("Game over"). */
+  enterWinner(){
+    this.close();
+    clock.stopTick(); clock.activeSlide = null; clock.el = null;
+    if (typeof phones !== 'undefined') phones.push(true);
+    winShare.schedule();                                         /* PREVIEW: the Share picture is ready before the tap */
+  },
+  sync(){ const b = this.el('headsUpBtn'); if (b) b.setAttribute('aria-pressed', String(this.isOpen() || this.onSlide())); },
+  /* the running level on the page — same reading as the table view */
+  tick(){
+    const sl = presentation.slides[presentation.current], type = sl && sl.dataset.type;
+    const T = this.el('huTimer'), L = this.el('huLevel'), B = this.el('huBlinds'), N = this.el('huNext');
+    const idx = sl && sl.dataset.lid ? levels.findIndex(l => l.id === sl.dataset.lid) : -1;
+    const lv = idx >= 0 ? levels[idx] : null;
+    let ms = 0;
+    if (type && clock.activeSlide === sl) ms = clock.paused ? clock.remaining : clock.deadline - performance.now();
+    const secs = Math.max(0, Math.ceil(ms / 1000));
+    T.classList.toggle('paused', !!type && clock.paused);
+    if (type === 'transition'){ L.innerHTML = 'Next up · Level ' + (idx + 1); T.textContent = String(secs); }
+    else if (type === 'level'){ L.innerHTML = 'Level ' + (idx + 1) + ' <span>of ' + levels.length + '</span>'; T.textContent = Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0'); }
+    else { L.textContent = ''; T.textContent = ''; }
+    B.innerHTML = lv ? 'Blinds <b>' + fmtMoney(lv.sb) + ' / ' + fmtMoney(lv.bb) + '</b>' : '';
+    const nx = type === 'level' && idx >= 0 ? levels[idx + 1] : null;
+    N.innerHTML = nx ? 'Next <b>' + fmtMoney(nx.sb) + ' / ' + fmtMoney(nx.bb) + '</b>' : (type === 'level' ? '<b>Final level</b>' : '');
+  },
+  init(){
+    this.el('headsUpBtn').addEventListener('click', () => this.toggle());
+    this.el('huBack').addEventListener('click', () => this.close());
+    this.el('huWinnerBtn').addEventListener('click', () => openWinner());
+    const oc = presentation.onChange; presentation.onChange = () => { if (oc) oc(); this.slideChanged(); };
+    this.sync();
+  }
+};
+/* PREVIEW: the Winner page — ONE way in (the Heads up page's Winner button). The next build hooks "the timer stops
+   for good" here. A tap while a slide is still sliding in (0.45 s) is retried, never lost. */
+function openWinner(){
+  const wi = presentation.slides.findIndex(s => s.classList.contains('winner')); if (wi < 0) return;
+  let tries = 0;
+  const go = () => { if (presentation.isAnimating && tries++ < 20){ setTimeout(go, 60); return; }
+    headsUp.close(); presentation.goTo(wi); };
+  go();
+}
+
+/* ============================================================
    PHONES — the iPad is the host. Players scan a QR code, pick their
    name and follow the game live on their phone (join.html). Phones
    connect straight to this iPad (WebRTC via PeerJS; the free public
@@ -2630,68 +3145,166 @@ const tableView = {
    ============================================================ */
 const PEERJS_SRC = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const QR_SRC = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+/* ICE servers for the phone <-> iPad link (the SAME list, byte for byte, in join.html and in the clock; a suite check compares them).
+   Direct device-to-device first (Google STUN finds the public address); the relay (TURN) below is only a fallback when no direct
+   link forms (default transport policy, never relay-only). Passing `config` REPLACES PeerJS 1.5.4's default config (a shallow
+   spread), which drops its dead built-in relay (eu-0 / us-0.turn.peerjs.com have no DNS record), so sdpSemantics is passed too. */
+const ICE_SERVERS = [
+  { urls: 'stun:stun.l.google.com:19302' },
+  /* RELAY-START */
+  { urls: 'stun:stun.relay.metered.ca:80' },
+  { urls: 'turn:global.relay.metered.ca:80', username: '767aaeb4d30cbc7e698cf381', credential: 'o+RD/JZkfgS7djKN' },
+  { urls: 'turn:global.relay.metered.ca:80?transport=tcp', username: '767aaeb4d30cbc7e698cf381', credential: 'o+RD/JZkfgS7djKN' },
+  { urls: 'turn:global.relay.metered.ca:443', username: '767aaeb4d30cbc7e698cf381', credential: 'o+RD/JZkfgS7djKN' },
+  { urls: 'turns:global.relay.metered.ca:443?transport=tcp', username: '767aaeb4d30cbc7e698cf381', credential: 'o+RD/JZkfgS7djKN' },
+  /* RELAY-END */
+];
+/* PEER_CONFIG = ICE_SERVERS made safe for this browser. One URL the engine rejects makes `new RTCPeerConnection` THROW, which
+   kills every link (measured 26 Nov: Playwright WebKit 26.5 rejects any TURN URL with a `?transport=` query, "Invalid TURN URL
+   query string"; Chrome accepts them). So: the full list if the engine accepts it; otherwise each entry alone, a rejected one
+   retried without its `?query` (turns: is TLS over TCP anyway) and kept only if accepted and new; last resort Google STUN only,
+   so the relay block can never break the direct path. */
+function safeIce(list){
+  const ok = servers => { try { new RTCPeerConnection({ iceServers: servers }).close(); return true; } catch (e) { return false; } };
+  if (typeof RTCPeerConnection === 'undefined' || ok(list)) return list;
+  const out = [], seen = new Set();
+  for (const s of list){
+    const urls = [].concat(s.urls).map(u => ok([{ ...s, urls: u }]) ? u : String(u).split('?')[0]).filter(u => ok([{ ...s, urls: u }]) && !seen.has(u));
+    urls.forEach(u => seen.add(u)); if (urls.length) out.push({ ...s, urls: Array.isArray(s.urls) ? urls : urls[0] });
+  }
+  return out.length && ok(out) ? out : [list[0]];
+}
+const PEER_CONFIG = { iceServers: safeIce(ICE_SERVERS), sdpSemantics: 'unified-plan' };
 const PH_KEY = 'poker_phones_v1';
-/* emoji → meme sound (sounds/*.m4a; sources in sounds/CREDITS.txt) — 12 emojis, 3 rows of 4 on the phones */
+/* emoji → meme sound (sounds/*.m4a; sources in sounds/CREDITS.txt) — 20 emojis, 5 rows of 4 on the phones */
 const EMOJI_SOUNDS = { '😂': 'oh-my-god', '🔥': 'wow', '🤡': 'bruh', '💀': 'fah', '🤯': 'what', '📖': 'cool-story-bro',
-  '👏': 'very-nice', '😭': 'emotional-damage', '💰': 'show-me-the-money', '💵': 'pay-that-man', '❓': 'what-happened', '💣': 'boomshakalaka' };
+  '👏': 'very-nice', '😭': 'emotional-damage', '💰': 'show-me-the-money', '💵': 'pay-that-man', '❓': 'what-happened', '💣': 'boomshakalaka',
+  '🍆': 'hooyeah', '👀': 'what-did-he-say', '🗣️': 'let-me-tell-you', '⏰': 'aint-nobody', '🥢': 'what-is-the-charge', '🏛️': 'democracy-manifest', '✋': 'hand-off', '🧅': 'onion-belt' };
 /* real length of each file (ms, ffprobe) = how long the music dip holds */
-const SFX_MS = { 'oh-my-god': 1615, 'wow': 2600, 'bruh': 629, 'fah': 1927, 'what': 400, 'cool-story-bro': 1110, 'boomshakalaka': 1190,
-  'very-nice': 1075, 'emotional-damage': 2037, 'show-me-the-money': 2060, 'pay-that-man': 1670, 'what-happened': 910 };
-/* 2 players per sound, all made at start-up (iPad: an element made later is not unlocked) — the same emoji twice overlaps,
-   never restarts the one playing. Per element: _ok = unlocked, _job = the real play on it, _unl = unlock ticket, _try = unlock on its way */
+const SFX_MS = { 'oh-my-god': 1623, 'wow': 2621, 'bruh': 647, 'fah': 1948, 'what': 400, 'cool-story-bro': 1110, 'boomshakalaka': 1190,
+  'very-nice': 1075, 'emotional-damage': 2037, 'show-me-the-money': 2060, 'pay-that-man': 1670, 'what-happened': 910,
+  'hooyeah': 3210, 'what-did-he-say': 2040, 'let-me-tell-you': 2350, 'aint-nobody': 3900, 'what-is-the-charge': 4179, 'democracy-manifest': 4387, 'hand-off': 2000, 'onion-belt': 4017 };
+/* PER players per sound (2 since 25 Nov, was 4: 80 players made the first tap's unlock too slow), all made at start-up (iPad: an
+   element made later is not unlocked): two copies of one emoji overlap, a new play never takes a sounding player (it waits for a free one). Per element: _ok = unlocked (a play worked),
+   _job = the sound on it now (musicDip), _try = silent unlock on its way. How a sound plays: see musicDip above. */
 const emojiSfx = {
-  on: true, MS: SFX_MS, pool: {}, log: [], total: 0,
-  init(){ Object.values(EMOJI_SOUNDS).forEach(n => { this.pool[n] = [0, 1].map(() => { const a = new Audio('sounds/' + n + '.m4a');
-      a.preload = 'auto'; a.setAttribute('playsinline', ''); a._ok = false; a._job = null; a._rel = null; a._unl = 0; a._try = false; a._t0 = 0;
-      /* only a play that really started ends / fails here (a newer play still waiting for its dip is not ended by the old sound) */
-      a.addEventListener('ended', () => { const j = a._job; if (j && j.on) this.done(a, j); });
-      a.addEventListener('error', () => { const j = a._job; if (j && j.on){ this.note(j, false, 'MediaError' + (a.error ? a.error.code : '')); this.done(a, j); } });
-      return a; }); });
-    this.total = Object.keys(this.pool).length * 2 + 1; },                /* + the level beep (SoundFx) */
+  on: true, MS: SFX_MS, PER: 2, pool: {}, log: [], total: 0,
+  init(){ Object.values(EMOJI_SOUNDS).forEach(n => { this.pool[n] = Array.from({ length: this.PER }, () => { const a = new Audio('sounds/' + n + '.m4a');
+      a.preload = 'auto'; a.setAttribute('playsinline', ''); a._ok = false; a._job = null; a._unl = 0; a._try = false;
+      musicDip.wire(a); return a; }); });
+    this.total = Object.keys(this.pool).length * this.PER + 1; },        /* + the level beep (SoundFx) */
   get unlockedCount(){ let n = typeof sound !== 'undefined' && sound.unlocked ? 1 : 0; Object.values(this.pool).forEach(l => l.forEach(a => { if (a._ok) n++; })); return n; },
   all(){ return [].concat(...Object.values(this.pool)); },
-  /* a free player (not busy), else the one that started first */
-  pick(n){ const l = this.pool[n]; return l.find(a => !a._job && a.paused && !a._try) || l.find(a => !a._job) || l.slice().sort((x, y) => x._t0 - y._t0)[0]; },
-  note(j, ok, err){ if (j.noted) return; j.noted = true; this.log.push({ e: j.e, ok, err: err || null, at: Date.now() }); if (this.log.length > 10) this.log.shift(); },
-  /* this play is over: free the player, music back (only if it is still THIS play's player) */
-  done(a, j){ if (!j || a._job !== j) return; a._job = null; const r = a._rel; a._rel = null; if (r) r(); },
-  /* sound off / Emoji sounds off: stop every emoji sound now, music back right away */
-  stop(){ this.all().forEach(a => { const j = a._job;   /* any player still sounding (also one whose NEW play is waiting for its dip turn); a silent unlock is left to finish */
-    if (!a.paused && !a._try){ try { a.pause(); a.currentTime = 0; a.muted = false; } catch (x) {} }
-    if (j) this.done(a, j); }); },                                       /* waiting plays are dropped: their dip turn sees the job gone and releases */
+  /* unlock is PER SOUND (iPad: a player plays by itself only if play() was called on it in a tap): a sound can play once
+     at least one of its own players is unlocked; ready(n) for one sound, ready() = every sound and the beep */
+  ready(n){ if (n) return this.pool[n] ? this.pool[n].some(a => a._ok) : false;
+    return (typeof sound === 'undefined' || sound.unlocked) && Object.keys(this.pool).every(k => this.pool[k].some(a => a._ok)); },
+  /* not ready but an unlock is on its way (the same tap): wait for it, max 0.6 s; test() = which readiness */
+  async whenReady(test){ test = test || (() => this.ready()); if (test()) return true; const end = Date.now() + 600;
+    while (Date.now() < end && (this.all().some(a => a._try) || (typeof sound !== 'undefined' && sound._unl))){ await dipWait(30); if (test()) return true; }
+    return test(); },
+  /* the line on the clock: kind 'tap' (stays until EVERY sound has an unlocked player), 'login', 'music' */
+  hint(text, kind){ const h = document.getElementById('sndHint'); if (!h) return; h.textContent = text || 'Tap the screen once to turn sounds on'; h.dataset.kind = kind || 'tap'; h.classList.add('show'); },
+  hintOff(kind){ const h = document.getElementById('sndHint'); if (!h || !h.classList.contains('show')) return; if (kind && (h.dataset.kind || 'tap') !== kind) return;
+    if ((h.dataset.kind || 'tap') === 'tap' && !this.ready()) return; h.classList.remove('show'); },
+  free(n){ return this.pool[n].find(a => a._ok && !a._job && !a._try) || null; },   /* only an unlocked player: the iPad refuses the others */
+  note(j, ok, err){ if (!j || j.beep || j.noted) return; j.noted = true; this.log.push({ e: j.e, ok, err: err || null, at: Date.now() }); if (this.log.length > 10) this.log.shift(); },
+  /* sound off / Emoji sounds off: stop every emoji sound now; the waiting ones are dropped; music back right away */
+  stop(){ musicDip.stopAll(j => !j.beep); },
   /* iPad: a player plays by itself later only if play() was called ON IT during a tap — so on every tap, each player not yet
-     unlocked plays silently once, then stops. Refused → the next tap tries again. Never touches a sound that is really playing. */
+     unlocked plays silently once, then stops. Refused → the next tap tries again. Never touches a player with a sound on it. */
   unlock(){ this.all().forEach(a => { if (a._ok || a._job || a._try) return;
-    const t = ++a._unl; a._try = true;
-    try { a.muted = true; const p = a.play();
-      const ok = () => { a._try = false; a._ok = true; if (a._unl !== t && a._job) return;   /* a real play has it now: leave it alone (a dropped one: clean up) */
-        a.pause(); a.currentTime = 0; a.muted = false; };
-      const bad = () => { a._try = false; if (a._unl === t || !a._job) a.muted = false; };
+    const t = ++a._unl; a._try = true; const ev = firstTap.tag();
+    try { if (a.error) a.load();                                         /* a player in error (file failed) is reloaded by the tap, not before */
+      a.muted = true; const p = a.play();
+      const ok = () => { a._try = false; a._ok = true; firstTap.res(ev, true); try { a.pause(); a.currentTime = 0; } catch (x) {} a.muted = false; this.hintOff('tap'); musicDip.pump(); };
+      const bad = () => { a._try = false; firstTap.res(ev, false); a.muted = false; musicDip.pump(); };
       if (p && p.then) a._p = p.then(ok, bad); else ok(); } catch (x) { a._try = false; a.muted = false; } }); },
-  /* pause the music (or turn it down), play the sound, music back after it — see musicDip */
-  async play(e){ if (!this.on || (typeof sound !== 'undefined' && sound.muted)) return; const n = EMOJI_SOUNDS[e]; if (!n) return;
-    const a = this.pick(n), j = { e }, prev = a._rel;
-    a._unl++; a._job = j; a._rel = null; a._t0 = Date.now(); if (prev) prev();   /* both busy: the oldest one restarts, its dip hold goes */
+  /* an emoji came: no tap yet → the hint, no pause, no sound; else it joins the music pause (musicDip) */
+  async play(e, onSkip){ if (!this.on || (typeof sound !== 'undefined' && sound.muted)) return; const n = EMOJI_SOUNDS[e]; if (!n) return;
+    if (!(await this.whenReady(() => this.ready(n)))){ this.hint(); this.note({ e }, false, 'no tap yet'); return; }   /* none of ITS players unlocked: no pause */
     const want = () => this.on && !(typeof sound !== 'undefined' && sound.muted);
-    /* PREVIEW: a sound longer than musicDip.LONG (2.7 s) never pauses the music — it plays over it (a volume dip stays) */
-    const long = SFX_MS[n] > musicDip.LONG;
-    const h = long && !musicDip.volumeOk() ? await musicDip.over() : await musicDip.begin(SFX_MS[n] + 200, false, want, long);
-    if (a._job !== j){ if (h) h.release(); return; }                       /* a newer play took this player meanwhile */
-    if (!h || !want()){ if (h) h.release(); a._job = null; if (!a._try){ a.pause(); a.currentTime = 0; a.muted = false; } return; }   /* dropped (too many waiting) or muted meanwhile — the emoji still flies; an unlock on its way cleans up itself */
-    if (a._try){ await Promise.race([a._p, new Promise(r => setTimeout(r, 300))]);   /* its silent unlock is on its way: let it settle (max 0.3 s) — its pause can't touch us */
-      if (a._job !== j){ h.release(); return; } }
-    try { if (navigator.audioSession) navigator.audioSession.type = h.mode; } catch (x) {}
-    /* the music comes back when THIS sound really ended (or failed / was refused) */
-    a._rel = h.release;
-    try { if (!a.paused) a.pause();                                        /* still playing (the oldest sound, or a slow unlock): stop first, then rewind */
-      a.muted = false; a.currentTime = 0; j.on = true; const p = a.play();
-      if (p && p.then) p.then(() => { a._ok = true; this.note(j, true); }, (x) => { this.note(j, false, (x && x.name) || 'Error'); h.release(); this.done(a, j); });
-      else this.note(j, true);
-    } catch (x) { this.note(j, false, x.name || 'Error'); h.release(); this.done(a, j); } }
+    musicDip.request({ e, n, len: SFX_MS[n], want, pick: () => this.free(n), onSkip }); }
 };
 emojiSfx.init();
 ['pointerdown', 'touchend', 'keydown'].forEach(ev => window.addEventListener(ev, () => emojiSfx.unlock(), { passive: true }));
-const EMOJIS = ['😂', '🔥', '🤡', '💀', '🤯', '📖', '👏', '😭', '💰', '💵', '❓', '💣'];
+/* PREVIEW (23 Nov, fix round 1): the FIRST tap's safety net. On Igor's iPad the first tap (the one that unlocks the sound
+   players silently: 49 then, 41 since 25 Nov) stopped Spotify, while the clock sent no command (iPad Simulator, real Safari: 49 of 49 unlock
+   plays accepted on pointerdown, zero Spotify commands). Spotify's Web API may show such a stop LATE, so:
+   1. at the tap: note what the clock last read (playing? a read under AGE old and newer than the page's last return to
+      view; no request inside the tap);
+   2. wait for the WHOLE tap's unlock (every sound and the beep unlocked, max CAP 4 s);
+   3. WATCH for WATCH (8 s): one read WAIT (1.5 s) after the unlock plus every regular state poll are readings; act on the
+      FIRST reading that says paused (when it was playing before);
+   4. guards: page hidden at any point since the tap (Igor in the Spotify app) / a music control used since the tap / the
+      clock's own pause accepted since the tap / not connected / no Premium → nothing;
+   5. the play goes through musicDip's gate: it waits until no clock sound sounds or waits (max GATE: a capped pause is up to 10 s + the longest sound, + 2.4 s; 16.8 s = 16787 ms since 26 Nov (🏛️ 4.39 s), 16.6 s with the 25 Nov sounds, was 15 s), and while it is
+      unanswered no sound may start (musicDip.netP), then 2 s of music before the next pause (musicDip.netBackAt).
+   ONE plain play, once per page load. The Status block's "First tap:" line gives the facts. */
+const firstTap = {
+  AGE: 6000, CAP: 4000, WAIT: 1500, WATCH: 8000,
+  get GATE(){ return musicDip.CAP + Math.max(PIPS_MS, ...Object.values(SFX_MS)) + 2400; },   /* a capped clock pause lasts up to 10 s + the longest sound (+ 2.4 s margin, as the old fixed 15 s had) */
+  at: 0, curEv: null, before: null, mode: null, unl: {}, unlockDoneAt: 0, watchEnd: 0, stopAt: 0, sent: null, playAt: 0,
+  cancelled: null, shownAt: 0, done: false, _wake: null,
+  onEv(e){ this.curEv = e.type; this.arm(); },
+  arm(){ if (this.at) return; const sp = spotify; this.at = Date.now(); this.watchEnd = this.at + this.CAP + this.WATCH;
+    this.mode = navigator.audioSession ? navigator.audioSession.type : 'n/a';
+    this.before = sp.connected() && sp.pollOk && sp.polledAt && this.at - sp.polledAt < this.AGE && sp.polledAt > this.shownAt ? (sp.rawPlaying ? 'playing' : 'paused') : 'unknown';
+    setTimeout(() => this.watch(), 0); },
+  /* the unlock code tags each silent play with the event it ran on (only during the first tap's unlock) and reports it */
+  tag(){ return this.at && !this.unlockDoneAt ? (this.curEv || '?') : null; },
+  res(ev, ok){ if (!ev) return; const u = this.unl[ev] || (this.unl[ev] = { ok: 0, bad: 0 }); if (ok) u.ok++; else u.bad++; },
+  /* a state read (spotify._poll, Spotify answered): t0 = when it was sent */
+  reading(playing, t0){ if (!this.at || this.done || this.stopAt || this.cancelled || t0 < this.at || t0 > this.watchEnd) return;
+    if (!playing){ this.stopAt = Date.now(); this.wake(); } },
+  cancel(why){ if (!this.at || this.done || this.cancelled || this.playAt) return; this.cancelled = why; this.wake(); },
+  wake(){ const w = this._wake; this._wake = null; if (w) w(); },
+  sleep(ms){ return new Promise(r => { this._wake = r; setTimeout(() => { if (this._wake === r) this._wake = null; r(); }, Math.max(0, ms)); }); },
+  async watch(){
+    const end = this.at + this.CAP;
+    while (Date.now() < end && !(emojiSfx.ready() && sound.unlocked)) await dipWait(50);
+    this.unlockDoneAt = Date.now(); this.watchEnd = this.unlockDoneAt + this.WATCH;
+    if (!this.stopAt && !this.cancelled) await this.sleep(this.WAIT);
+    if (!this.stopAt && !this.cancelled && spotify.connected()) spotify.poll();      /* the one read of the net's own */
+    while (!this.stopAt && !this.cancelled && Date.now() < this.watchEnd) await this.sleep(this.watchEnd - Date.now());
+    try { await this.act(); } catch (e) { this.sent = this.sent || 'no (error)'; }
+    this.done = true; },
+  /* why NOT to send the play (null = send it) */
+  blocker(){ const sp = spotify, t = this.at, md = musicDip;
+    if (this.cancelled) return this.cancelled;
+    if (!sp.connected()) return 'Spotify not connected';
+    if (sp.premium === false) return 'Premium needed';
+    if (this.before !== 'playing') return this.before === 'paused' ? 'it was paused before the tap' : 'not known before the tap';
+    if ((sp.cmdAt || 0) >= t) return 'a music control was used';
+    if (md.pauseOkAt >= t || (md.lastResume && md.lastResume.at >= t)) return 'the clock paused it for a sound';
+    return null; },
+  async act(){ const sp = spotify, md = musicDip;
+    if (!this.stopAt){ this.sent = 'no' + (this.cancelled ? ' (' + this.cancelled + ')' : ''); return; }
+    let why = this.blocker(); if (why){ this.sent = 'no (' + why + ')'; return; }
+    const g = Date.now() + this.GATE;                                     /* never a play while a clock sound sounds or waits */
+    while (md.busy() && Date.now() < g && !this.cancelled) await dipWait(50);
+    why = this.blocker() || (md.busy() ? 'clock sounds kept going for ' + Math.round(this.GATE / 1000) + ' s' : null); if (why){ this.sent = 'no (' + why + ')'; return; }
+    /* from here to the send, no await: no sound can open between the gate and the play */
+    this.playAt = Date.now();
+    const p = md.netP = md.call(sp.api('PUT', '/me/player/play').catch(() => ({ status: 0 })));
+    let r; try { r = await p; } finally { if (md.netP === p) md.netP = null; }
+    this.sent = 'yes (' + r.status + ')';
+    if (r.status === 403 && spPremiumRequired(r)){ sp.premium = false; sp.save(); sp.render(); }
+    if (r.status >= 200 && r.status < 300){ md.netBackAt = md.backAt.pause = Date.now();   /* Spotify lags after a play: like the clock's own */
+      if (sp.now){ if (!sp.now.playing) sp.now.at = Date.now(); sp.now.playing = true; sp.now.gone = false; sp.render(); } }
+    setTimeout(() => sp.poll(), 800); },
+  line(){ if (!this.at) return 'First tap: none yet';
+    const evs = Object.keys(this.unl), ok = evs.reduce((n, k) => n + this.unl[k].ok, 0), bad = evs.reduce((n, k) => n + this.unl[k].bad, 0);
+    const on = evs.length === 1 ? 'on ' + evs[0] : evs.length ? 'on ' + evs.map(k => k + ' ' + this.unl[k].ok + '/' + this.unl[k].bad).join(', ') : '';
+    const stop = this.stopAt ? 'stop seen ' + ((this.stopAt - this.at) / 1000).toFixed(1) + ' s after the tap'
+      : !this.done ? 'watching for a stop' : this.cancelled ? 'no stop seen before the watch ended' : 'no stop seen in 8 s';
+    return 'First tap: ' + new Date(this.at).toTimeString().slice(0, 8) + ', unlock plays ' + ok + ' accepted, ' + bad + ' refused' + (on ? ' ' + on : '')
+      + ', music before: ' + this.before + ', ' + stop + ', play sent: ' + (this.sent || '…') + ', audio mode at the tap: ' + this.mode; }
+};
+['pointerdown', 'touchend', 'keydown'].forEach(ev => window.addEventListener(ev, (e) => firstTap.onEv(e), { capture: true, passive: true }));   /* capture: before the unlocks */
+document.addEventListener('visibilitychange', () => { if (document.hidden) firstTap.cancel('the page was hidden since the tap'); else firstTap.shownAt = Date.now(); });
+window.addEventListener('pagehide', () => firstTap.cancel('the page was hidden since the tap'));
+const EMOJIS = ['😂', '🔥', '🤡', '💀', '🤯', '📖', '👏', '😭', '💰', '💵', '❓', '💣', '🍆', '👀', '🗣️', '⏰', '🥢', '🏛️', '✋', '🧅'];
 function loadScript(src){ return new Promise((ok, bad) => { if (document.querySelector('script[src="' + src + '"]')){ ok(); return; }
   const s = document.createElement('script'); s.src = src; s.async = true; s.dataset.phones = ''; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }); }
 const phones = {
@@ -2714,6 +3327,16 @@ const phones = {
     ac.addEventListener('change', () => { this.allowChips = ac.checked; this.save(); this.push(); });
     const es = this.el('phEmojiSounds'); es.checked = emojiSfx.on;
     es.addEventListener('change', () => { emojiSfx.on = es.checked; this.save(); if (es.checked) emojiSfx.play('🤯'); else emojiSfx.stop(); });
+    /* Sound check: one emoji sound through the same path as a phone's emoji (emojiSfx.play: the music pauses and comes back), no flying emoji.
+       The tap is itself a tap on the screen (the players unlock on it); if the unlock is still on its way the sound waits for it (max 5 s). */
+    const scAsk = this.el('phScAsk'), scMsg = this.el('phScMsg'), scShow = t => { scMsg.innerHTML = t; scMsg.hidden = !t; };
+    this.el('phSoundCheck').addEventListener('click', async () => { scAsk.hidden = true; scShow('');
+      if (!emojiSfx.on){ scShow('Emoji sounds are switched off. Switch them on above, then try again.'); return; }   /* nothing would play: no question */
+      emojiSfx.unlock(); const end = Date.now() + 5000; while (!emojiSfx.ready() && Date.now() < end) await dipWait(30);
+      await emojiSfx.play('😂'); scAsk.hidden = false; });
+    this.el('phScYes').addEventListener('click', () => { scAsk.hidden = true; scShow('Sounds are working.'); });
+    this.el('phScNo').addEventListener('click', () => { scAsk.hidden = true;
+      scShow('Turn the iPad volume up.<br>Tap the screen once, then try again.<br>If Emoji sounds is switched off above, switch it on.'); });
     this.el('phDiagToggle').addEventListener('click', () => { const d = this.el('phDiag'); d.hidden = !d.hidden; clearInterval(this.diagT); this.diagT = null;
       if (!d.hidden){ this.renderDiag(); this.diagT = setInterval(() => this.renderDiag(), 1000); } });
     this.el('phNewRoom').addEventListener('click', () => { if (!confirm('Make a new room code? Phones on the old code will need to scan the new QR.')) return;
@@ -2735,12 +3358,16 @@ const phones = {
     L.push(er ? 'Last Spotify error: ' + [er.status, er.reason || er.message, er.path].filter(Boolean).join(' ') + ', ' + Math.round((Date.now() - er.at) / 1000) + ' s ago' : 'Last Spotify error: none');
     const n = emojiSfx.unlockedCount; L.push('Sounds unlocked: ' + n + ' of ' + emojiSfx.total + (n < emojiSfx.total ? ' — tap the screen once' : ''));
     L.push('Audio mode: ' + (navigator.audioSession ? navigator.audioSession.type : 'n/a'));
-    L.push('Music pause: ' + (musicDip.mode || 'idle'));
+    L.push('Music pause: ' + musicDip.describe());
+    const w = musicDip.lastWin;   /* PREVIEW: the last finished pause: what the music did, how many sounds, how long, how the music came back */
+    L.push(!w ? 'Last pause: none yet' : 'Last pause: ' + new Date(w.at).toTimeString().slice(0, 8) + ', ' + w.how + (w.acceptMs != null ? ' (answer ' + w.acceptMs + ' ms)' : '') + ', ' + w.sounds + ' sound' + (w.sounds === 1 ? '' : 's')
+      + ', ' + (w.pausedMs != null ? (w.pausedMs / 1000).toFixed(1) + ' s' : '–') + ', ' + (w.back || '…'));
     const b = musicDip.lastBeep, rs = musicDip.lastResume && b && musicDip.lastResume.at >= b.at ? musicDip.lastResume : null;
     L.push(!b ? 'Last beep: none yet' : 'Last beep: ' + new Date(b.at).toTimeString().slice(0, 8) + ', dip ' + (b.dip || '…') + ', session ' + (b.session || '…') + ', clock thought Spotify ' + b.thought
       + (b.pollAge != null ? ' (poll ' + b.pollAge + ' s old)' : '') + (rs ? ', pause to play ' + (rs.pauseToPlay != null ? rs.pauseToPlay.toFixed(1) + ' s' : '–') + ', play reply ' + (rs.reply == null ? '…' : rs.reply) : ''));
     const ls = emojiSfx.log.slice(-5).reverse().map(x => x.e + ' ' + (x.ok ? 'ok' : x.err));
     L.push('Last sounds: ' + (ls.join(', ') || 'none yet'));
+    L.push(firstTap.line());   /* PREVIEW (23 Nov): what the first tap did to the music */
     this.el('phDiag').textContent = L.join('\n'); },
   async renderPanel(){
     this.el('phRoom').textContent = this.room.toUpperCase(); this.el('phUrl').textContent = this.joinUrl();
@@ -2762,7 +3389,7 @@ const phones = {
     if (this.peer && !this.peer.destroyed) return;
     this.setStatus('Starting…');
     try { await loadScript(PEERJS_SRC); } catch (e) { this.setStatus('Needs internet to start — retrying…', 'bad'); this.retryT = setTimeout(() => this.start(), 4000); return; }
-    const p = new Peer(this.hostId(), { debug: 0 }); this.peer = p;
+    const p = new Peer(this.hostId(), { debug: 0, config: PEER_CONFIG }); this.peer = p;
     p.on('open', () => { this.renderList(); if (!this.beatT) this.beatT = setInterval(() => this.push(true), 5000); });
     p.on('connection', (c) => this.attach(c));
     p.on('disconnected', () => { this.setStatus('Reconnecting…', 'bad'); setTimeout(() => { if (p === this.peer && !p.destroyed && p.disconnected){ try { p.reconnect(); } catch (e) {} } }, 1000); });
@@ -2813,7 +3440,7 @@ const phones = {
       if (!me.name){ ack(false, 'Pick your name first'); return; }
       const now = Date.now(); if (now - (this.lastEmoji.get(me.name) || 0) < 1200){ ack(false, 'Too fast — wait a second'); return; }
       this.lastEmoji.set(me.name, now);
-      this.showEmoji(d.e, me.name); this.broadcast({ t: 'emoji', e: d.e, name: me.name }); ack(true);
+      ack(true); this.showEmoji(d.e, me.name, () => this.send(c, { t: 'skipped', id: d.id || '', e: d.e })); this.broadcast({ t: 'emoji', e: d.e, name: me.name });   /* PREVIEW: a skipped sound is told to that phone */
     }
   },
   photoRev(){ return bank.photos.map(x => x ? x.length : 0).join('.'); },
@@ -2835,8 +3462,8 @@ const phones = {
   /* state to every phone: on every change (debounced) + a heartbeat every 5 s */
   push(beat){ if (!this.conns.size) return; if (beat){ this.broadcast(this.snapshot()); return; }
     clearTimeout(this.pushT); this.pushT = setTimeout(() => this.broadcast(this.snapshot()), 120); },
-  showEmoji(e, name){
-    emojiSfx.play(e);
+  showEmoji(e, name, onSkip){
+    emojiSfx.play(e, onSkip);
     const L = this.el('emojiLayer'), f = document.createElement('div'); f.className = 'emoji-fly';
     f.style.left = (8 + Math.random() * 78) + '%';
     f.innerHTML = '<span class="e">' + e + '</span><span class="n">' + escapeHtml(name) + '</span>';
@@ -2882,10 +3509,14 @@ function exportDeck() {
   ['#tableView', '#playerCard'].forEach(sel => { const o = docCopy.querySelector(sel); if (o) o.classList.remove('open'); });
   const tvt = docCopy.querySelector('#tvTable'); if (tvt) tvt.querySelectorAll('.seat').forEach(x => x.remove());
   docCopy.style.removeProperty('--np-art'); docCopy.style.removeProperty('--np-art-big'); docCopy.style.removeProperty('--np-art-soft');
-  const bd = docCopy.querySelector('body'); if (bd){ bd.classList.remove('np-glow-on', 'np-side-on', 'np-side-live'); bd.style.removeProperty('--strip-h'); bd.style.removeProperty('--strip-bottom'); }
+  const bd = docCopy.querySelector('body'); if (bd){ bd.classList.remove('np-glow-on', 'np-side-on', 'np-side-live', 'hu-open'); bd.style.removeProperty('--strip-h'); bd.style.removeProperty('--strip-bottom'); }
   const nps = docCopy.querySelector('#npSide'); if (nps) nps.classList.remove('show');
+  { const hb = docCopy.querySelector('#headsUpBtn'); if (hb) hb.setAttribute('aria-pressed', 'false'); }
+  { const wo = docCopy.querySelector('#winShareOv'); if (wo) wo.remove(); }   /* PREVIEW: the Share picture overlay (a blob link) is not baked in */
+  docCopy.querySelectorAll('.win-tile').forEach(t => { t.style.backgroundImage = ''; t.classList.remove('has-photo'); const n = t.querySelector('.wt-note'); if (n) n.textContent = ''; });   /* PREVIEW: the Winner photos are not baked into a saved copy */
   docCopy.querySelectorAll('script[data-music-api], script[src*="open.spotify.com"], script[data-phones]').forEach(s => s.remove());
   ['#emojiLayer', '#toastLayer', '#phQr', '#phList'].forEach(sel => { const x = docCopy.querySelector(sel); if (x) x.innerHTML = ''; });
+  { const h = docCopy.querySelector('#sndHint'); if (h) h.classList.remove('show'); }   /* PREVIEW: the copy starts without the tap hint */
   const php = docCopy.querySelector('#phonesPanel'); if (php) php.classList.remove('open');
   const html = '<!DOCTYPE html>\n' + docCopy.outerHTML;
   slides.forEach(s => s.classList.remove('active')); if (liveActive) liveActive.classList.add('active');
@@ -2940,6 +3571,9 @@ playerCard.init();                         /* tap a player to edit photo / name 
 phones.init();                             /* 📱 players follow the game on their phones */
 wake.init();                               /* keep the iPad screen on */
 tableView.init();                          /* TABLE button / T: the table mid-game */
+winnerPhotos.init();                        /* PREVIEW: the three Winner-page photo tiles */
+winShare.init();                            /* PREVIEW: Share picture on the Winner page */
+headsUp.init();                            /* PREVIEW: Heads up button in the bar: the page over the running level */
 spotify.init();                            /* Spotify app "Now playing" (finishes a login if we just came back from Spotify) */
 syncCoverMins();
 

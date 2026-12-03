@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Music Test</title>
+<style>
+  :root { --bg:#10131a; --card:#1b2030; --ink:#f3f5fa; --dim:#a8b0c4; --accent:#3ddc97; --warn:#ffb547; --bad:#ff6b6b; --line:#2c3347; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--ink); font:20px/1.45 -apple-system, system-ui, sans-serif; -webkit-text-size-adjust:100%; }
+  body { padding:16px 16px 48px; overflow-x:hidden; }
+  .wrap { max-width:900px; margin:0 auto; }
+  h1 { font-size:34px; line-height:1.2; margin:8px 0 16px; }
+  ol.steps { font-size:30px; line-height:1.35; padding-left:44px; margin:10px 0 24px; } ol.steps li { margin-bottom:14px; }
+  p { margin:0 0 14px; }
+  button { font:inherit; font-size:28px; font-weight:600; min-height:80px; padding:12px 30px; border-radius:16px; border:2px solid var(--line); background:var(--card); color:var(--ink); }
+  button.go { background:var(--accent); color:#06281a; border-color:var(--accent); min-width:260px; }
+  .btns { display:flex; flex-wrap:wrap; gap:14px; margin:18px 0; }
+  .note { color:var(--dim); font-size:18px; }
+  .ok { color:var(--accent); } .warn { color:var(--warn); } .bad { color:var(--bad); }
+  #status { font-size:34px; font-weight:700; line-height:1.25; margin:10px 0 8px; }
+  #progress { font-size:26px; font-weight:700; color:var(--accent); margin:6px 0 4px; }
+  .lead { font-size:30px; line-height:1.35; font-weight:600; color:var(--ink); margin:6px 0 18px; }
+  #sub { font-size:22px; color:var(--dim); min-height:32px; }
+  #msg { display:none; font-size:44px; font-weight:800; line-height:1.2; text-align:center; color:#10131a; background:var(--warn); border-radius:20px; padding:36px 20px; margin:22px 0; }
+  #msg.show { display:block; }
+  #live { font:15px/1.4 ui-monospace, Menlo, monospace; color:var(--dim); white-space:pre-wrap; word-break:break-word; max-height:40vh; overflow:auto; border-top:1px solid var(--line); margin-top:18px; padding-top:10px; }
+  table { border-collapse:collapse; width:100%; margin:8px 0 18px; font-size:19px; }
+  th,td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:var(--card); }
+  td.gaps { font-size:16px; word-break:break-word; }
+  #copyBtn { font-size:36px; min-height:100px; min-width:320px; }
+  #copyMsg { font-size:24px; font-weight:700; min-height:34px; }
+  #copyBox { display:none; width:100%; height:180px; font:13px ui-monospace, Menlo, monospace; background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:10px; }
+  #copyBox.show { display:block; }
+  .big { font-size:26px; }
+  .hide { display:none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section id="intro">
+    <h1>Music test</h1>
+    <ol class="steps">
+      <li>Start a playlist in Spotify on this iPad.</li>
+      <li>Come back to this page.</li>
+      <li>Tap Start.</li>
+    </ol>
+    <div class="btns"><button class="go" id="startBtn">Start</button></div>
+    <p class="lead" id="introNote">Takes about 6 minutes. Close the poker clock tab first. A few times this page will ask you to open Spotify and press play: do that and come back.</p>
+  </section>
+  <section id="run" class="hide">
+    <div id="progress"></div>
+    <div id="status">Getting ready…</div>
+    <div id="sub"></div>
+    <div id="msg">Open Spotify, press play, come back here</div>
+  </section>
+  <section id="end" class="hide">
+    <h1 id="endTitle">Results</h1>
+    <div class="btns"><button class="go" id="copyBtn">Copy results</button></div>
+    <div id="copyMsg"></div>
+    <p class="big" id="pasteNote">Tap Copy results and paste them to Claude.</p>
+    <textarea id="copyBox" readonly></textarea>
+    <div id="table"></div>
+    <div class="btns"><button id="againBtn">Carry on</button></div>
+  </section>
+  <div id="live"></div>
+</div>
+<script>
+'use strict';
+/* =====================================================================
+   Music test for the poker clock (PREVIEW 12, 3 Dec 2026). One hands-off run on Igor's iPad.
+   Question: after a long clip the clock's "play" gets 404 "no active device" (Spotify fell asleep). Which way of pausing
+   brings the music back every time? Rounds (in this order; a round stops early after 2 trials that leave the music off;
+   R2's four waits are one trial each, run in rising order, and R2 stops at the first OFF: the longer waits are recorded as
+   "skipped (a shorter wait was already OFF)"):
+     R1 today's way x2 (control: the clock's own sequence and waits), R2 bare pause 4 / 6 / 8 / 12 s (no sound, 'ambient'),
+     R3 keep awake x5 (R1 + a seek to the paused position every 2 s), R4 two clips, keep awake x2 (onion belt + democracy),
+     R5 clip as ambient x3 (diagnosis only: breaks the sound rule), R6 'transient-solo' x3 (no Spotify pause), R7 'transient' x3.
+   R1, R3, R4 and R5 follow the clock's musicDip path INCLUDING its time limits: the pause is capped at PAUSE_TO (3 s); the
+   clip starts after PAUSE_WAIT (1.5 s) even when the pause is unanswered, and the play then waits for the pause's answer
+   (2xx / none / 5xx / 429 = play; 403 / 404 = no play, the trial is VOID); a clip that has not started START_TO (1.5 s)
+   after play() is paused and gets ONE retry on a fresh load(); a clip not ended by its length + END_SLACK (1.5 s) is over.
+   Each slow path a trial took is saved in its 'path' notes (table + Copy results). R6 / R7 keep their own limits (4 s
+   start, no retry, length + 3 s).
+   Spotify login: the clock's own (localStorage poker_spotify_auth_v1, same site); refreshed the way the clock refreshes it.
+   Nothing else of the clock's is read or written. Results: localStorage poker_musictest_v1 (after every trial) + Copy results.
+   Diagnosis only (no behaviour change): after every OFF one GET /me/player/devices (count; is the iPad's device id from the
+   trial's first state read still listed, and is_active); navigator.audioSession 'statechange' events (state + ms) into the trial's steps.
+   Sending to the Mac: not used (the old sound-test listener restarts on fixed delays, has no back-off, and its report is tied
+   to soundtest.html): Copy results is the route.
+   ===================================================================== */
+const SP_AUTH_KEY = 'poker_spotify_auth_v1', SPOTIFY_CLIENT_ID = '1af2112558374cc08c7dd725e9be0654', KEY = 'poker_musictest_v1';
+const CLIPS = { democracy: { file: 'sounds/democracy-manifest.m4a', len: 4387 }, onion: { file: 'sounds/onion-belt.m4a', len: 4017 } };
+/* the clock's own numbers (musicDip): 150 ms tail, 300 ms after 'ambient', 1 s confirm, 0.5 s read cap, 0.5 s retry, 8 s call cap */
+const TAIL = 150, AMB_WAIT = 300, CONFIRM = 1000, FRESH = 500, RETRYP = 500, CALL_TO = 8000, PLAYS_MAX = 9;
+/* the clock's time limits (musicDip): pause answer waited for 1.5 s, pause capped at 3 s, clip start 1.5 s (one retry), clip end length + 1.5 s */
+const PAUSE_WAIT = 1500, PAUSE_TO = 3000, START_TO = 1500, END_SLACK = 1500;
+/* R6 / R7 (not the clock's path): their own limits, as before */
+const T_LIMITS = { startTo: 4000, endSlack: 3000, retry: false }, CLOCK_LIMITS = { startTo: START_TO, endSlack: END_SLACK, retry: true };
+const PLAY_WAIT = 8000, SEEK_EVERY = 2000, MUSIC_GAP = 3000;
+const ROUNDS = [
+  { key: 'R1', name: "today's way", n: 2, kind: 'clock' },
+  { key: 'R2-4', name: 'bare pause 4 s', n: 1, kind: 'bare', wait: 4000, group: 'R2' },
+  { key: 'R2-6', name: 'bare pause 6 s', n: 1, kind: 'bare', wait: 6000, group: 'R2' },
+  { key: 'R2-8', name: 'bare pause 8 s', n: 1, kind: 'bare', wait: 8000, group: 'R2' },
+  { key: 'R2-12', name: 'bare pause 12 s', n: 1, kind: 'bare', wait: 12000, group: 'R2' },
+  { key: 'R3', name: 'keep awake', n: 5, kind: 'clock', seek: true },
+  { key: 'R4', name: 'two clips, keep awake', n: 2, kind: 'clock', seek: true, two: true },
+  { key: 'R5', name: 'clip as ambient', n: 3, kind: 'clock', ambient: true },
+  { key: 'R6', name: 'transient-solo', n: 3, kind: 'transient', sess: 'transient-solo' },
+  { key: 'R7', name: 'transient', n: 3, kind: 'transient', sess: 'transient' }
+];
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(r => setTimeout(r, Math.max(0, ms)));
+const now = () => Date.now();
+
+/* ---------- results (kept after every trial) ---------- */
+let R = null;
+function loadR(){ try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && o.v === 1 && Array.isArray(o.trials)) return o; } catch (e) {} return null; }
+function saveR(){ try { localStorage.setItem(KEY, JSON.stringify(R)); } catch (e) { live('could not save: ' + e); } }
+function newR(){ return { v: 1, runId: 'mt-' + now().toString(36), startedAt: new Date().toISOString(), ua: navigator.userAgent,
+  audioSession: navigator.audioSession ? 'yes' : 'no', audioSessionEvents: ASE, wakeLock: null, sessions: {}, skipped: {}, trials: [], events: [], done: false }; }
+function ev(k, o){ if (!R) return; R.events.push(Object.assign({ k, at: now() }, o || {})); if (R.events.length > 300) R.events.shift(); }
+const liveLines = [];
+function live(t){ liveLines.push(new Date().toTimeString().slice(0, 8) + ' ' + t); if (liveLines.length > 60) liveLines.shift(); $('live').textContent = liveLines.slice().reverse().join('\n'); }
+function status(t, sub){ $('status').textContent = t; if (sub != null) $('sub').textContent = sub; }
+
+/* ---------- audio session ---------- */
+function setSess(t, T){ let err = null, got;
+  try { if (navigator.audioSession) navigator.audioSession.type = t; else err = 'no navigator.audioSession'; } catch (e) { err = (e && e.name) || String(e); }
+  got = navigator.audioSession ? navigator.audioSession.type : 'n/a';
+  if (R){ const s = R.sessions[t] || (R.sessions[t] = { asked: 0, refused: 0, err: null }); s.asked++; if (err || got !== t){ s.refused++; s.err = err || ('reads ' + got); } }
+  if (T) step(T, 'session', { want: t, got, err });
+  return got === t; }
+/* audioSession 'statechange' (state + ms) into the running trial's steps: diagnosis only */
+let ASE = 'no navigator.audioSession', curT = null;
+if (navigator.audioSession){ if (typeof navigator.audioSession.addEventListener === 'function'){ try {
+  navigator.audioSession.addEventListener('statechange', () => { const st = 'state' in navigator.audioSession ? navigator.audioSession.state : 'no state attribute'; ev('audioSession statechange', { state: st }); if (curT) step(curT, 'audioSession statechange', { state: st }); });
+  ASE = 'listening'; } catch (e) { ASE = 'listener refused: ' + ((e && e.name) || e); } } else ASE = 'no addEventListener'; }
+setSess('ambient');            /* before anything plays: the Start tap's silent unlock must never stop Spotify */
+
+/* ---------- screen wake lock ---------- */
+let wakeLock = null, running = false;
+async function askWake(){ if (!('wakeLock' in navigator)){ if (R) R.wakeLock = 'not available'; return; }
+  try { wakeLock = await navigator.wakeLock.request('screen'); if (R) R.wakeLock = 'granted'; } catch (e) { if (R && R.wakeLock !== 'granted') R.wakeLock = 'refused: ' + ((e && e.name) || e); } }
+document.addEventListener('visibilitychange', () => { ev(document.hidden ? 'hidden' : 'visible');
+  if (document.hidden && curT) curT.hidden = true;
+  if (!document.hidden && running && (!wakeLock || wakeLock.released)) askWake(); });
+
+/* ---------- Spotify (the clock's login; refreshed and saved the way the clock does it) ---------- */
+let refreshP = null, loginLost = false;
+function readAuth(){ try { return JSON.parse(localStorage.getItem(SP_AUTH_KEY) || 'null'); } catch (e) { return null; } }
+function refresh(a){ if (refreshP) return refreshP;
+  refreshP = (async () => { try {
+    const res = await fetch('https://accounts.spotify.com/api/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: a.refresh, client_id: SPOTIFY_CLIENT_ID }) });
+    ev('token refresh', { status: res.status });
+    if (!res.ok){ if (res.status === 400) loginLost = true; return null; }
+    const j = await res.json(), cur = readAuth() || a;
+    const n = { access: j.access_token, refresh: j.refresh_token || cur.refresh || a.refresh, exp: now() + (j.expires_in || 3600) * 1000 - 60000 };
+    try { localStorage.setItem(SP_AUTH_KEY, JSON.stringify(n)); } catch (e) {}
+    return n.access; } catch (e) { ev('token refresh', { status: 0 }); return null; } finally { setTimeout(() => { refreshP = null; }, 0); } })();
+  return refreshP; }
+async function token(force){ const a = readAuth(); if (!a || !a.refresh) return null; if (!force && now() <= a.exp && a.access) return a.access; return refresh(a); }
+async function api(method, path, body){
+  const t0 = now(); let t = await token(false); if (!t) return { status: 0, nologin: true, t0, t1: now() };
+  const go = async tok => { const o = { method, headers: { Authorization: 'Bearer ' + tok } }; if (body){ o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(body); }
+    try { return await fetch('https://api.spotify.com/v1' + path, o); } catch (e) { return null; } };
+  const one = async () => { let res = await Promise.race([go(t), wait(CALL_TO).then(() => 'slow')]);
+    if (res && res !== 'slow' && res.status === 401){ t = await token(true); if (t) res = await Promise.race([go(t), wait(CALL_TO).then(() => 'slow')]); }
+    if (!res || res === 'slow') return { status: 0 };
+    let data = null; if (res.status === 200 || res.status >= 400){ try { data = await res.json(); } catch (e) {} }
+    return { status: res.status, data }; };
+  const r = await one(); r.t0 = t0; r.t1 = now(); return r; }
+const STATE = '/me/player?additional_types=track,episode';
+async function readState(){ const r = await api('GET', STATE); const playing = r.status === 200 && !!(r.data && r.data.is_playing);
+  return { status: r.status, playing, pos: r.status === 200 && r.data ? r.data.progress_ms : null, device: r.status === 200 && r.data && r.data.device ? r.data.device.id : null, t0: r.t0, t1: r.t1 }; }
+
+/* ---------- sound players (unlocked by the Start tap) ---------- */
+const players = {};
+Object.keys(CLIPS).forEach(k => { const a = new Audio(CLIPS[k].file); a.preload = 'auto'; a.setAttribute('playsinline', ''); players[k] = a; });
+function unlock(){ Object.values(players).forEach(a => { try { a.muted = true; const p = a.play(); const done = () => { try { a.pause(); a.currentTime = 0; } catch (e) {} a.muted = false; };
+  if (p && p.then) p.then(done, () => { a.muted = false; }); else done(); } catch (e) { a.muted = false; } }); }
+/* load() then play(), as the clock does; resolves on 'ended' (or a failure). L = the limits: the clock's (START_TO 1.5 s with
+   ONE retry on a fresh load(), first attempt paused; end at length + END_SLACK 1.5 s) or R6 / R7's own (4 s, no retry, length + 3 s) */
+function playClip(k, T, L){ const a = players[k], len = CLIPS[k].len; L = L || CLOCK_LIMITS;
+  return new Promise(res => { let fin = false, tm = null, att = 0, retried = false;
+    const off = () => { a.removeEventListener('playing', onP); a.removeEventListener('ended', onE); a.removeEventListener('error', onX); };
+    const end = why => { if (fin) return; fin = true; clearTimeout(tm); off(); if (why !== 'ended'){ try { if (!a.paused) a.pause(); } catch (e) {} if (T && !T.clipFail) T.clipFail = k + ' ' + why; }
+      if (why === 'did not end' && T) note(T, k + ' did not end in its length + ' + (L.endSlack / 1000) + ' s: over (as the clock)');
+      step(T, 'clip ' + why, { clip: k }); res(why); };
+    let onP, onE, onX;
+    const go = () => { const my = ++att;
+      const cur = () => my === att && !fin;     /* a stale attempt (the one that did not start) is ignored */
+      off();
+      onP = () => { if (!cur()) return; step(T, 'clip playing', { clip: k }); clearTimeout(tm); tm = setTimeout(() => { if (cur()) end('did not end'); }, len + L.endSlack); };
+      onE = () => { if (cur()) end('ended'); }; onX = () => { if (cur()) end('error ' + (a.error ? a.error.code : '')); };
+      a.addEventListener('playing', onP); a.addEventListener('ended', onE); a.addEventListener('error', onX);
+      clearTimeout(tm); tm = setTimeout(() => { if (!cur()) return;
+        if (L.retry && !retried){ retried = true; step(T, 'clip did not start', { clip: k }); note(T, k + ' did not start in ' + (L.startTo / 1000) + ' s: one retry on a fresh load (as the clock)');
+          try { if (!a.paused) a.pause(); } catch (e) {} go(); return; }
+        end('did not start'); }, L.startTo);
+      try { a.load(); a.muted = false; a.volume = 1; step(T, my > 1 ? 'clip retry play()' : 'clip play()', { clip: k }); const p = a.play();
+        if (p && p.catch) p.catch(x => { if (cur()) end('refused ' + ((x && x.name) || '')); }); } catch (x) { end('refused ' + ((x && x.name) || '')); } };
+    go(); }); }
+/* a slow path the trial took (saved on the trial, shown in the table and in Copy results) */
+function note(T, t){ if (!T) return; (T.path = T.path || []).push(t); }
+
+/* ---------- one trial ---------- */
+function step(T, k, o){ if (!T) return; const s = Object.assign({ k, ms: now() - T.start }, o || {}); T.steps.push(s);
+  live(T.round + ' ' + s.ms + ' ms ' + k + (o && o.status != null ? ' ' + o.status : '') + (o && o.want ? ' ' + o.want + '→' + o.got : '')); }
+/* before every trial a state read must say playing; after PLAY_WAIT (8 s) without it, the big message; carries on by itself */
+async function untilPlaying(){ const t0 = now(); let shown = false, s;
+  for (;;){
+    if (document.hidden){ await wait(500); continue; }
+    s = await readState();
+    if (s.playing) break;
+    if (loginLost || (s.status === 0 && !readAuth())){ $('msg').textContent = 'Spotify login lost: open the clock, ⚙️ → Music → Reconnect, then come back here'; $('msg').classList.add('show'); shown = true; }
+    else if (now() - t0 >= PLAY_WAIT && !shown){ $('msg').textContent = 'Open Spotify, press play, come back here'; $('msg').classList.add('show'); shown = true; ev('asked to open Spotify', { read: s.status }); }
+    await wait(1000);
+  }
+  if (shown){ $('msg').classList.remove('show'); ev('music playing again'); await wait(MUSIC_GAP); s = await readState(); if (!s.playing) return untilPlaying(); }
+  return s; }
+/* the clock's resume(): optional state read (max 0.5 s; moved on = no play), then plain play, play with device_id, transfer;
+   each tried up to 3 times on no answer / 429 / 5xx (0.5 s apart); a 2xx is confirmed by a read 1 s later */
+async function resume(T, deviceId, pausedPos, preRead, maybe){
+  let plays = 0, ok = false, last = now();
+  if (preRead && pausedPos != null){
+    step(T, 'pre-play read sent'); const s = await Promise.race([readState(), wait(FRESH).then(() => ({ status: 0, slow: true }))]); step(T, 'pre-play read', { status: s.status, playing: s.playing, pos: s.pos });
+    if (s.status === 200 && typeof s.pos === 'number' && s.pos > pausedPos + 150){ step(T, 'moved on: no play (as the clock)'); return now(); } }
+  const put = async (how, path, body) => { if (plays >= PLAYS_MAX) return { status: -1 }; plays++; if (!T.playSentAt) T.playSentAt = now(); step(T, how + ' sent');
+    const r = await api('PUT', path, body); last = now(); step(T, how, { status: r.status }); T.codes.push(how + ' ' + r.status); return r; };
+  const tries = async fn => { let r; for (let i = 0; i < 3; i++){ r = await fn(); if (!(r.status === 0 || r.status === 429 || r.status >= 500)) return r; if (i < 2) await wait(RETRYP); } return r; };
+  const steps = [['play', () => put('play', '/me/player/play')], ['play with device_id', deviceId ? () => put('play with device_id', '/me/player/play?device_id=' + encodeURIComponent(deviceId)) : null],
+    ['transfer', deviceId ? () => put('transfer', '/me/player', { device_ids: [deviceId], play: true }) : null]];
+  for (let k = 0; k < steps.length && !ok; k++){ const fn = steps[k][1]; if (!fn) continue;
+    const r = await tries(fn);
+    if (r.status === 403 && (maybe || k > 0)){ ok = true; break; }
+    if (r.status >= 200 && r.status < 300){ await wait(CONFIRM); const s = await readState(); step(T, 'confirm read', { status: s.status, playing: s.playing }); if (s.playing || s.status === 0){ ok = true; break; } continue; }
+    if (r.status === 0 || r.status === -1) break;
+    if (r.status === 404 && k === 1) await wait(1000); }
+  return last; }
+async function trial(rd, idx){
+  const T = curT = { round: rd.key, name: rd.name, i: idx, start: now(), at: new Date().toISOString(), steps: [], codes: [], hidden: false, verdict: null };
+  status(rd.key + ' "' + rd.name + '" · trial ' + (idx + 1) + ' of ' + rd.n, 'Checking that the music plays…');
+  const s0 = await untilPlaying(); T.start = now(); T.hidden = false;   /* a trip to Spotify BEFORE the trial (as asked) does not void it */
+  step(T, 'state read: playing', { status: s0.status });
+  status(rd.key + ' "' + rd.name + '" · trial ' + (idx + 1) + ' of ' + rd.n, 'Running. Keep this page open.');
+  let lastCmd = now();
+  if (rd.kind === 'transient'){
+    const ok = setSess(rd.sess, T); if (!ok) step(T, 'session type not taken', { want: rd.sess });
+    const p = playClip('democracy', T, T_LIMITS);
+    const mid = (async () => { await wait(2500); const s = await readState(); step(T, 'read during clip', { status: s.status, playing: s.playing }); T.duringClip = s.playing; })();
+    await p; setSess('ambient', T); lastCmd = now(); await mid;
+  } else if (rd.kind === 'clock'){
+    /* the clock's open(): the pause has its own 3-s cap (PAUSE_TO); its answer is waited for at most 1.5 s (PAUSE_WAIT), then the sounds start anyway */
+    T.pauseSentAt = now(); step(T, 'pause sent'); let pr = null;
+    const pP = Promise.race([api('PUT', '/me/player/pause'), wait(PAUSE_TO).then(() => ({ status: 0, capped: true }))]).then(r => { pr = r; T.pauseAnsAt = now();
+      if (r.capped){ step(T, 'pause no answer in 3 s'); note(T, 'pause not answered in 3 s: capped, play at the end (as the clock)'); T.codes.push('pause none'); }
+      else { step(T, 'pause', { status: r.status }); T.codes.push('pause ' + r.status); if (T.late) note(T, 'pause answered ' + r.status + ' after ' + ((T.pauseAnsAt - T.pauseSentAt) / 1000).toFixed(2) + ' s'); }
+      return r; });
+    const first = await Promise.race([pP, wait(PAUSE_WAIT).then(() => null)]);
+    if (!first){ T.late = true; step(T, 'sounds start: no pause answer in 1.5 s'); note(T, 'pause not answered in 1.5 s: clip started anyway (as the clock)'); }
+    /* the clock's onPause: 403 / 404 = no play afterwards (not this test's question: VOID); 2xx / none / 5xx / 429 = play at the end */
+    const noPlay = r => r && !r.capped && (r.status === 403 || r.status === 404);
+    if (first && noPlay(first)){ T.verdict = 'VOID'; T.why = 'pause answered ' + first.status; curT = null; return T; }
+    const okAns = r => r.status >= 200 && r.status < 300;
+    let pausedPos = null, posP = null, seekT = null, seekP = null, fin = false;
+    /* on a 2xx: a state read for where it paused (not waited for, except by the keep-awake rounds) */
+    const posRead = () => readState().then(s => { step(T, 'paused-position read', { status: s.status, pos: s.pos }); if (s.status === 200 && !s.playing) pausedPos = s.pos; return s; });
+    const startSeeks = () => { const pos = pausedPos != null ? pausedPos : (s0.pos || 0); T.seekPos = pos;
+      seekT = setInterval(() => { if (seekP) return; step(T, 'seek sent'); seekP = api('PUT', '/me/player/seek?position_ms=' + pos).then(r => { step(T, 'seek', { status: r.status }); T.codes.push('seek ' + r.status); seekP = null; }); }, SEEK_EVERY); };
+    if (first){ if (okAns(first)){ posP = posRead(); if (rd.seek){ await posP; startSeeks(); } } else if (rd.seek) startSeeks(); }
+    else pP.then(r => { if (fin) return; if (okAns(r)) posP = posRead().then(s => { if (rd.seek && !fin) startSeeks(); return s; }); else if (rd.seek && !noPlay(r)) startSeeks(); });
+    if (!rd.ambient) setSess('playback', T);
+    await playClip(rd.two ? 'onion' : 'democracy', T);
+    if (rd.two) await playClip('democracy', T);
+    await wait(TAIL);
+    if (!pr){ step(T, 'waiting for the pause answer'); await pP; }   /* the clock's close(): never a play before the pause's answer (or its 3-s cap) */
+    fin = true;
+    if (noPlay(pr)){ setSess('ambient', T); if (seekT) clearInterval(seekT); T.verdict = 'VOID'; T.why = 'pause answered ' + pr.status + ' late (the clock sends no play)'; curT = null; return T; }
+    setSess('ambient', T); await wait(AMB_WAIT);
+    if (seekT){ clearInterval(seekT); if (seekP) await Promise.race([seekP, wait(1000)]); step(T, 'seeks stopped'); }
+    lastCmd = await resume(T, s0.device, pausedPos, true, !okAns(pr));
+    T.gap = T.playSentAt ? T.playSentAt - T.pauseSentAt : null;
+  } else {
+    T.pauseSentAt = now(); step(T, 'pause sent'); const pr = await api('PUT', '/me/player/pause'); T.pauseAnsAt = now(); step(T, 'pause', { status: pr.status }); T.codes.push('pause ' + pr.status);
+    if (!(pr.status >= 200 && pr.status < 300)){ T.verdict = 'VOID'; T.why = 'pause answered ' + pr.status; curT = null; return T; }
+    {   /* R2 bare pause: no sound, 'ambient' all along */
+      await wait(T.pauseSentAt + rd.wait - now());
+      lastCmd = await resume(T, s0.device, null, false);
+    }
+    T.gap = T.playSentAt ? T.playSentAt - T.pauseSentAt : null;
+  }
+  const r15 = (async () => { await wait(lastCmd + 1500 - now()); const s = await readState(); step(T, 'read +1.5 s', { status: s.status, playing: s.playing }); T.read15 = s.playing; })();
+  await wait(lastCmd + 4000 - now()); const s4 = await readState(); step(T, 'read +4 s', { status: s4.status, playing: s4.playing }); T.read4 = s4.playing; await r15;
+  T.verdict = T.hidden ? 'VOID' : (s4.playing ? 'BACK' : 'OFF'); if (T.hidden) T.why = 'page was hidden during the trial';
+  if (T.verdict === 'OFF'){   /* diagnosis only: is the iPad still a Spotify device, and active? */
+    const d = await api('GET', '/me/player/devices'), list = d.status === 200 && d.data && Array.isArray(d.data.devices) ? d.data.devices : null;
+    const me = list && s0.device ? list.find(x => x.id === s0.device) : null;
+    T.devices = { status: d.status, count: list ? list.length : null, ipadId: s0.device, listed: list ? !!me : null, active: me ? !!me.is_active : null };
+    step(T, 'devices', T.devices); }
+  curT = null; return T; }
+
+/* ---------- the run (also carries on after a reload: done trials are counted per round) ---------- */
+function counts(key){ const t = R.trials.filter(x => x.round === key && x.verdict !== 'VOID'); return { n: t.length, off: t.filter(x => x.verdict === 'OFF').length }; }
+function roundOver(rd){ const c = counts(rd.key); return c.n >= rd.n || c.off >= 2; }
+/* R2 runs its waits in rising order and stops at the first OFF */
+const SKIP_WHY = 'skipped (a shorter wait was already OFF)';
+function skipWhy(rd){ if (rd.group !== 'R2') return null; const before = ROUNDS.slice(0, ROUNDS.indexOf(rd)).filter(r => r.group === 'R2');
+  return before.some(r => counts(r.key).off > 0) ? SKIP_WHY : null; }
+async function run(){
+  running = true; askWake(); $('intro').classList.add('hide'); $('end').classList.add('hide'); $('run').classList.remove('hide');
+  if (!readAuth()){ status('No Spotify login on this iPad', 'Open the clock, ⚙️ → Music → Connect Spotify, then reload this page.'); running = false; return; }
+  for (let ri = 0; ri < ROUNDS.length; ri++){
+    const rd = ROUNDS[ri]; let voids = 0;
+    $('progress').textContent = 'Round ' + (ri + 1) + ' of ' + ROUNDS.length;
+    if (skipWhy(rd) && counts(rd.key).n === 0){ R.skipped = R.skipped || {}; if (!R.skipped[rd.key]){ R.skipped[rd.key] = SKIP_WHY; saveR(); live(rd.key + ' ' + SKIP_WHY); } continue; }
+    while (!roundOver(rd)){
+      const T = await trial(rd, counts(rd.key).n);
+      R.trials.push(T); saveR();
+      live(rd.key + ' → ' + T.verdict + (T.gap != null ? ' (pause to play ' + (T.gap / 1000).toFixed(2) + ' s)' : ''));
+      if (T.verdict === 'VOID' && ++voids >= 4) break;
+      await wait(MUSIC_GAP);
+    }
+  }
+  setSess('ambient'); R.done = true; R.endedAt = new Date().toISOString(); saveR(); running = false;
+  showEnd(); }
+
+/* ---------- end screen + Copy results ---------- */
+function summary(){ return ROUNDS.map(rd => { const t = R.trials.filter(x => x.round === rd.key && x.verdict !== 'VOID');
+  /* a trial whose clip never sounded (did not start / refused / error) is not a clean BACK: it shows, and Back does not count it */
+  if (!t.length && R.skipped && R.skipped[rd.key]) return { round: rd.key, name: rd.name, trials: 0, back: 0, off: 0, skipped: true, gaps: [R.skipped[rd.key]] };
+  return { round: rd.key, name: rd.name, trials: t.length, back: t.filter(x => x.verdict === 'BACK' && !x.clipFail).length, off: t.filter(x => x.verdict === 'OFF').length,
+    gaps: t.map(x => (x.gap != null ? (x.gap / 1000).toFixed(2) + ' s ' + x.verdict : x.verdict + (x.duringClip != null ? ' (music during clip: ' + (x.duringClip ? 'playing' : 'paused') + ')' : '')) + (x.clipFail ? ' [CLIP DID NOT SOUND: ' + x.clipFail + ']' : '') + (x.path && x.path.length ? ' [slow path: ' + x.path.join('; ') + ']' : '')) }; }); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
+function showEnd(){ $('run').classList.add('hide'); $('end').classList.remove('hide');
+  $('endTitle').textContent = R.done ? 'Results: test finished' : 'Results so far (test not finished)';
+  $('againBtn').classList.toggle('hide', R.done);
+  const S = summary();
+  $('table').innerHTML = '<table><tr><th>Round</th><th>Trials</th><th>Back</th><th>Off</th><th>Pause to play</th></tr>' +
+    S.map(s => '<tr><td>' + esc(s.round + ' ' + s.name) + '</td><td>' + s.trials + '</td><td class="ok">' + s.back + '</td><td class="bad">' + s.off + '</td><td class="gaps">' + esc(s.gaps.join(', ')) + '</td></tr>').join('') + '</table>'; }
+function resultsText(){ const S = summary(), L = [];
+  L.push('MUSIC TEST RESULTS ' + R.runId + (R.done ? ' (finished)' : ' (NOT finished)') + ' started ' + R.startedAt);
+  L.push('round | trials | back | off | pause to play');
+  S.forEach(s => L.push([s.round + ' ' + s.name, s.trials, s.back, s.off, s.gaps.join(', ')].join(' | ')));
+  L.push('audio session: ' + R.audioSession + ' ' + JSON.stringify(R.sessions) + ' | statechange: ' + (R.audioSessionEvents || 'n/a') + ' | wake lock: ' + R.wakeLock);
+  R.trials.filter(t => t.devices).forEach(t => { const d = t.devices; L.push('devices after ' + t.round + '#' + (t.i + 1) + ' OFF: answer ' + d.status + ', ' + d.count + ' device(s), iPad ' + d.ipadId + ' listed ' + d.listed + ', is_active ' + d.active); });
+  R.trials.forEach(t => L.push(t.round + '#' + (t.i + 1) + ' ' + t.verdict + (t.why ? ' (' + t.why + ')' : '') + (t.clipFail ? ' [clip did not sound: ' + t.clipFail + ']' : '') + (t.path && t.path.length ? ' [slow path: ' + t.path.join('; ') + ']' : '') + ': ' + t.steps.map(s => s.ms + ' ' + s.k + (s.status != null ? ' ' + s.status : '') + (s.want ? ' ' + s.want + '->' + s.got : '') + (s.state != null ? ' state=' + s.state : '') + (s.count !== undefined ? ' devices=' + s.count + ' listed=' + s.listed + ' active=' + s.active : '') + (s.playing != null ? (s.playing ? ' playing' : ' not playing') : '')).join(', ')));
+  L.push('JSON:'); L.push(JSON.stringify(R));
+  return L.join('\n'); }
+$('copyBtn').addEventListener('click', () => {
+  const text = resultsText(), box = $('copyBox'); box.value = text;
+  const fallback = () => { box.classList.add('show'); box.focus(); box.select(); box.setSelectionRange(0, text.length); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    $('copyMsg').textContent = ok ? '✓ Copied. Paste it to Claude.' : 'Select all the text in the box below, copy it and paste it to Claude.'; $('copyMsg').className = ok ? 'ok' : 'warn'; };
+  try { const p = navigator.clipboard && navigator.clipboard.writeText(text);
+    if (p && p.then) p.then(() => { $('copyMsg').textContent = '✓ Copied. Paste it to Claude.'; $('copyMsg').className = 'ok'; }, fallback); else fallback(); } catch (e) { fallback(); } });
+$('startBtn').addEventListener('click', () => { unlock(); R = loadR() && !loadR().done ? loadR() : newR(); saveR(); run(); });
+$('againBtn').addEventListener('click', () => { unlock(); run(); });
+/* a reload loses nothing: saved results show at once (finished, or with Carry on) */
+(() => { const o = loadR(); if (o){ R = o; $('intro').classList.add('hide'); showEnd();
+  const b = document.createElement('button'); b.textContent = 'Start a new test'; b.id = 'newBtn'; b.addEventListener('click', () => { unlock(); R = newR(); saveR(); run(); }); $('againBtn').parentNode.appendChild(b); } })();
+</script>
+</body>
+</html>

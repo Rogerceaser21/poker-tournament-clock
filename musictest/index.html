@@ -57,12 +57,16 @@
   </section>
   <section id="end" class="hide">
     <h1 id="endTitle">Results</h1>
-    <div class="btns"><button class="go" id="copyBtn">Copy results</button></div>
+    <div id="carryRow">
+      <p class="lead" id="carryNote">The test is not finished. Tap Carry on to go on from where it stopped.</p>
+      <div class="btns"><button class="go" id="againBtn">Carry on</button></div>
+    </div>
+    <div class="btns"><button id="copyBtn">Copy results</button></div>
     <div id="copyMsg"></div>
     <p class="big" id="pasteNote">Tap Copy results and paste them to Claude.</p>
     <textarea id="copyBox" readonly></textarea>
     <div id="table"></div>
-    <div class="btns"><button id="againBtn">Carry on</button></div>
+    <div class="btns hide" id="newRow"><button id="newBtn">Start a new test</button></div>
   </section>
   <div id="live"></div>
 </div>
@@ -187,8 +191,8 @@ function unlock(){ Object.values(players).forEach(a => { try { a.muted = true; c
 function playClip(k, T, L){ const a = players[k], len = CLIPS[k].len; L = L || CLOCK_LIMITS;
   return new Promise(res => { let fin = false, tm = null, att = 0, retried = false;
     const off = () => { a.removeEventListener('playing', onP); a.removeEventListener('ended', onE); a.removeEventListener('error', onX); };
-    const end = why => { if (fin) return; fin = true; clearTimeout(tm); off(); if (why !== 'ended'){ try { if (!a.paused) a.pause(); } catch (e) {} if (T && !T.clipFail) T.clipFail = k + ' ' + why; }
-      if (why === 'did not end' && T) note(T, k + ' did not end in its length + ' + (L.endSlack / 1000) + ' s: over (as the clock)');
+    const end = why => { if (fin) return; fin = true; clearTimeout(tm); off(); if (why !== 'ended'){ if (L.retry){ try { if (!a.paused) a.pause(); } catch (e) {} } if (T && !T.clipFail) T.clipFail = k + ' ' + why; }
+      if (why === 'did not end' && T && L.retry) note(T, k + ' did not end in its length + ' + (L.endSlack / 1000) + ' s: over (as the clock)');
       step(T, 'clip ' + why, { clip: k }); res(why); };
     let onP, onE, onX;
     const go = () => { const my = ++att;
@@ -271,7 +275,8 @@ async function trial(rd, idx){
     const posRead = () => readState().then(s => { step(T, 'paused-position read', { status: s.status, pos: s.pos }); if (s.status === 200 && !s.playing) pausedPos = s.pos; return s; });
     const startSeeks = () => { const pos = pausedPos != null ? pausedPos : (s0.pos || 0); T.seekPos = pos;
       seekT = setInterval(() => { if (seekP) return; step(T, 'seek sent'); seekP = api('PUT', '/me/player/seek?position_ms=' + pos).then(r => { step(T, 'seek', { status: r.status }); T.codes.push('seek ' + r.status); seekP = null; }); }, SEEK_EVERY); };
-    if (first){ if (okAns(first)){ posP = posRead(); if (rd.seek){ await posP; startSeeks(); } } else if (rd.seek) startSeeks(); }
+    if (first){ if (okAns(first)){ posP = posRead(); if (rd.seek){ await posP; startSeeks(); } }
+      else { note(T, 'pause answered ' + first.status + ' (no clear answer): may not have paused, play at the end (as the clock)'); if (rd.seek) startSeeks(); } }
     else pP.then(r => { if (fin) return; if (okAns(r)) posP = posRead().then(s => { if (rd.seek && !fin) startSeeks(); return s; }); else if (rd.seek && !noPlay(r)) startSeeks(); });
     if (!rd.ambient) setSess('playback', T);
     await playClip(rd.two ? 'onion' : 'democracy', T);
@@ -337,7 +342,10 @@ function summary(){ return ROUNDS.map(rd => { const t = R.trials.filter(x => x.r
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
 function showEnd(){ $('run').classList.add('hide'); $('end').classList.remove('hide');
   $('endTitle').textContent = R.done ? 'Results: test finished' : 'Results so far (test not finished)';
-  $('againBtn').classList.toggle('hide', R.done);
+  /* not finished: Carry on is the big green button at the top; Copy results is for when the run cannot go on */
+  $('carryRow').classList.toggle('hide', R.done);
+  $('copyBtn').classList.toggle('go', R.done);
+  $('pasteNote').textContent = R.done ? 'Tap Copy results and paste them to Claude.' : 'Only if the test cannot go on: tap Copy results and paste them to Claude.';
   const S = summary();
   $('table').innerHTML = '<table><tr><th>Round</th><th>Trials</th><th>Back</th><th>Off</th><th>Pause to play</th></tr>' +
     S.map(s => '<tr><td>' + esc(s.round + ' ' + s.name) + '</td><td>' + s.trials + '</td><td class="ok">' + s.back + '</td><td class="bad">' + s.off + '</td><td class="gaps">' + esc(s.gaps.join(', ')) + '</td></tr>').join('') + '</table>'; }
@@ -359,8 +367,9 @@ $('copyBtn').addEventListener('click', () => {
 $('startBtn').addEventListener('click', () => { unlock(); R = loadR() && !loadR().done ? loadR() : newR(); saveR(); run(); });
 $('againBtn').addEventListener('click', () => { unlock(); run(); });
 /* a reload loses nothing: saved results show at once (finished, or with Carry on) */
-(() => { const o = loadR(); if (o){ R = o; $('intro').classList.add('hide'); showEnd();
-  const b = document.createElement('button'); b.textContent = 'Start a new test'; b.id = 'newBtn'; b.addEventListener('click', () => { unlock(); R = newR(); saveR(); run(); }); $('againBtn').parentNode.appendChild(b); } })();
+/* 'Start a new test' sits below the table, away from Carry on, and asks first: it wipes the saved run */
+$('newBtn').addEventListener('click', () => { if (!confirm('Start a new test? The saved results will be lost.')) return; unlock(); R = newR(); saveR(); run(); });
+(() => { const o = loadR(); if (o){ R = o; $('intro').classList.add('hide'); showEnd(); $('newRow').classList.remove('hide'); } })();
 </script>
 </body>
 </html>

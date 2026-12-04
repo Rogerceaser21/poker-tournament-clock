@@ -1,0 +1,91 @@
+/* PREVIEW 11: the players' phone page (join.html) in the BROADCAST look (televised-final graphics: graphite panels,
+   condensed type, cyan accent, gold for money, lower-third name cards). CSS only; every rule starts with
+   html[data-theme="broadcast"] (written flat, no nesting, so older phones read it too). join.html loads only Oswald:
+   Barlow Condensed is used when the phone already has it, Oswald (already loaded) otherwise. No web font, no 3D, no GSAP. */
+
+html[data-theme="broadcast"]{ --gold:#2fd6ff; --gold-light:#f6c65a; --gold-deep:#0b8fc2; --cream:#f3f6f9; --ink:#00151d; --amber:#ffb23f; --red:#ff3d57;
+  --felt-top:#161d25; --felt-bot:#0f141a; --felt-edge:#05070a; background:#05070a; }
+html[data-theme="broadcast"] body{ font-family:'Barlow Condensed', 'Oswald', system-ui, sans-serif; color:#f3f6f9;
+  background:
+    linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px) 0 0/44px 44px,
+    linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px) 0 0/44px 44px,
+    radial-gradient(90% 50% at 50% 0%, rgba(47,214,255,.12), transparent 70%),
+    radial-gradient(130% 90% at 50% 0%, #161d25, #0f141a 55%, #05070a) fixed, #05070a; }
+
+/* top line: brand + LIVE pill */
+html[data-theme="broadcast"] .brand{ font-weight:700; letter-spacing:.3em; color:#2fd6ff; }
+html[data-theme="broadcast"] #pill, html[data-theme="broadcast"] .pill{ font-weight:700; letter-spacing:.2em; color:#f3f6f9; background:#0b0f14; border:1px solid rgba(255,255,255,.14); border-radius:2px; }
+html[data-theme="broadcast"] .pill::before{ border-radius:50%; }
+html[data-theme="broadcast"] .pill.live{ border-left:3px solid #ff3d57; }
+html[data-theme="broadcast"] .pill.live::before{ background:#ff3d57; box-shadow:0 0 8px rgba(255,61,87,.8); }
+
+/* panels */
+html[data-theme="broadcast"] .card{ background:linear-gradient(180deg, rgba(30,37,46,.96), rgba(15,19,25,.96)); border:1px solid rgba(255,255,255,.11);
+  border-top:2px solid rgba(47,214,255,.7); border-radius:3px; box-shadow:0 14px 30px rgba(0,0,0,.5); }
+html[data-theme="broadcast"] .k{ font-weight:800; letter-spacing:.3em; color:#2fd6ff; }
+
+/* the clock card = the scoreboard */
+html[data-theme="broadcast"] .clock{ border-top:3px solid #2fd6ff; background:radial-gradient(70% 60% at 50% 50%, rgba(47,214,255,.1), transparent 75%), linear-gradient(180deg, #121920, #090d12); }
+html[data-theme="broadcast"] .lv{ display:inline-block; font-weight:800; letter-spacing:.2em; text-transform:uppercase; color:#00151d; background:#2fd6ff; padding:.1em .7em .06em; }
+html[data-theme="broadcast"] .lv span{ color:rgba(0,21,29,.62); font-weight:700; }
+html[data-theme="broadcast"] .time{ font-weight:700; color:#f3f6f9; letter-spacing:.01em; font-size:min(30vw, 8.6rem); line-height:.9; margin:.1em 0 .06em;
+  text-shadow:0 0 34px rgba(47,214,255,.28); border-top:2px solid rgba(47,214,255,.5); border-bottom:2px solid rgba(47,214,255,.22); padding:.03em 0 0; }
+html[data-theme="broadcast"] .time.paused{ color:#ffb23f; }
+html[data-theme="broadcast"] .blinds{ font-weight:600; letter-spacing:.2em; text-transform:uppercase; color:rgba(214,225,236,.7); font-size:1.15rem; }
+html[data-theme="broadcast"] .blinds b{ color:#f6c65a; font-weight:800; letter-spacing:.03em; font-size:1.5em; }
+html[data-theme="broadcast"] .next{ font-weight:600; letter-spacing:.2em; color:rgba(214,225,236,.62); }
+html[data-theme="broadcast"] .next b{ color:#f3f6f9; }
+/* "Next up" keeps its red / amber / green flash (the same signal as the iPad), framed as a broadcast card */
+html[data-theme="broadcast"] .clock.trans{ background-image:none; border:none; border-top:4px solid #2fd6ff; border-radius:2px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.4), 0 14px 30px rgba(0,0,0,.5); }
+html[data-theme="broadcast"] .clock.trans .lv{ color:#00151d; background:#fff; text-shadow:none; }
+html[data-theme="broadcast"] .clock.trans .time{ border-color:rgba(255,255,255,.6); text-shadow:0 3px 0 rgba(0,0,0,.4); }
+html[data-theme="broadcast"] .clock.trans .blinds{ color:#fff; }
+
+/* buttons + inputs */
+html[data-theme="broadcast"] .btn{ font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:#00151d; background:linear-gradient(180deg, #6fe6ff, #2fd6ff 55%, #12b5e6); border-radius:2px; box-shadow:none; }
+html[data-theme="broadcast"] .btn.ghost{ color:#f3f6f9; background:#141a21; border:1px solid rgba(255,255,255,.2); }
+html[data-theme="broadcast"] .btn.danger{ color:#ff8f9f; background:rgba(255,61,87,.12); border:1px solid rgba(255,61,87,.6); }
+html[data-theme="broadcast"] .set input{ color:#f3f6f9; background:#06090c; border:1px solid rgba(255,255,255,.2); border-radius:2px; }
+html[data-theme="broadcast"] .set input:focus{ outline:none; border-color:#2fd6ff; box-shadow:0 0 0 2px rgba(47,214,255,.35); }
+html[data-theme="broadcast"] .note{ color:rgba(214,225,236,.62); letter-spacing:.04em; }
+html[data-theme="broadcast"] .link{ color:rgba(214,225,236,.62); letter-spacing:.12em; text-transform:uppercase; text-decoration-color:rgba(47,214,255,.5); }
+
+/* emoji pad */
+html[data-theme="broadcast"] #emojis button, html[data-theme="broadcast"] .emojis button{ border-radius:2px; background:#0d1217; border:1px solid rgba(255,255,255,.1); font-family:system-ui, -apple-system, sans-serif; }
+html[data-theme="broadcast"] .emojis button:active{ background:rgba(47,214,255,.22); border-color:#2fd6ff; }
+
+/* me = my lower third */
+html[data-theme="broadcast"] .me{ border-top:none; border-left:4px solid #2fd6ff; }
+html[data-theme="broadcast"] .ava{ border-radius:2px; border:1px solid rgba(255,255,255,.2); background-color:#1a232c; color:#2fd6ff; font-weight:800; }
+html[data-theme="broadcast"] .me-name{ font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:#f3f6f9; }
+html[data-theme="broadcast"] .me-chips{ font-weight:800; color:#f6c65a; letter-spacing:.02em; }
+
+/* Now playing */
+html[data-theme="broadcast"] #npCard{ border-top:none; border-left:3px solid #2fd6ff; }
+html[data-theme="broadcast"] .np-t{ font-weight:700; color:#f3f6f9; letter-spacing:.02em; }
+html[data-theme="broadcast"] .np-a{ letter-spacing:.14em; text-transform:uppercase; color:#f6c65a; font-size:.9rem; }
+html[data-theme="broadcast"] .np-p{ color:#ffb23f; }
+
+/* chip count = the leaderboard */
+html[data-theme="broadcast"] #list{ counter-reset:bcrank; gap:4px; }
+html[data-theme="broadcast"] .row{ counter-increment:bcrank; border-radius:2px; background:linear-gradient(180deg, rgba(30,37,46,.96), rgba(15,19,25,.96)); border:1px solid rgba(255,255,255,.08); padding:5px 10px 5px 6px; }
+html[data-theme="broadcast"] .row::before{ content:counter(bcrank); min-width:1.2em; text-align:center; font-weight:800; color:rgba(214,225,236,.62); }
+html[data-theme="broadcast"] .row .nm{ font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:rgba(214,225,236,.8); }
+html[data-theme="broadcast"] .row .ct{ font-weight:800; color:#f3f6f9; font-size:1.25rem; }
+html[data-theme="broadcast"] #list .row:first-child:not(.out){ background:linear-gradient(180deg, rgba(74,58,20,.97), rgba(30,25,12,.97)); border-color:rgba(246,198,90,.6); }
+html[data-theme="broadcast"] #list .row:first-child:not(.out)::before, html[data-theme="broadcast"] #list .row:first-child:not(.out) .ct{ color:#f6c65a; }
+html[data-theme="broadcast"] .row.mine{ outline:none; box-shadow:inset 3px 0 0 #2fd6ff, 0 0 0 1px rgba(47,214,255,.55); }
+html[data-theme="broadcast"] .row.out{ opacity:.42; }
+html[data-theme="broadcast"] .row.out .ct{ color:#ff3d57; letter-spacing:.3em; font-size:1rem; }
+html[data-theme="broadcast"] #pot, html[data-theme="broadcast"] .pot{ font-weight:600; letter-spacing:.2em; color:rgba(214,225,236,.62); }
+html[data-theme="broadcast"] .pot b{ color:#f6c65a; font-weight:800; letter-spacing:.04em; font-size:1.25em; }
+
+/* name picker + messages */
+html[data-theme="broadcast"] #picker{ border-top:3px solid #2fd6ff; }
+html[data-theme="broadcast"] .pick button{ text-transform:uppercase; letter-spacing:.08em; border-left:3px solid #2fd6ff; }
+html[data-theme="broadcast"] .big-msg{ color:#f3f6f9; letter-spacing:.04em; }
+
+/* emoji fly + name tag, delivery receipt */
+html[data-theme="broadcast"] .fly small{ display:inline-block; margin-top:.2em; font-weight:700; letter-spacing:.18em; color:#f3f6f9; background:rgba(10,13,17,.92); border-left:3px solid #2fd6ff; padding:.15em .6em; }
+html[data-theme="broadcast"] .receipt{ border-radius:2px; background:rgba(10,13,17,.95); border:1px solid rgba(255,255,255,.12); border-left:3px solid #3be38f; color:#c9f7dd; letter-spacing:.1em; text-transform:uppercase; font-weight:600; }
+html[data-theme="broadcast"] .receipt.bad{ border-left-color:#ff3d57; color:#ffc2cb; }

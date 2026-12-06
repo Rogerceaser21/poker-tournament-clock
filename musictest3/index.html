@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Music test 3</title>
+<style>
+  body{ margin:0; font:20px/1.4 -apple-system, system-ui, sans-serif; background:#0d1117; color:#e6edf3; }
+  main{ max-width:760px; margin:0 auto; padding:24px 20px 60px; }
+  h1{ font-size:30px; margin:0 0 6px; } .sub{ color:#9aa7b4; margin:0 0 18px; }
+  .card{ background:#161b22; border:1px solid #30363d; border-radius:16px; padding:20px; margin:14px 0; }
+  .big{ font-size:24px; font-weight:600; margin:0 0 12px; }
+  button{ font:inherit; font-size:24px; font-weight:700; border:0; border-radius:14px; padding:20px 24px; width:100%; margin:8px 0; color:#fff; background:#238636; }
+  button.no{ background:#da3633; } button.alt{ background:#30363d; font-size:18px; padding:14px; }
+  .row{ display:flex; gap:14px; } .row button{ flex:1; }
+  .hide{ display:none !important; }
+  .count{ font-size:64px; font-weight:800; text-align:center; margin:10px 0; }
+  table{ width:100%; border-collapse:collapse; font-size:16px; } td,th{ border-bottom:1px solid #30363d; padding:8px 6px; text-align:left; }
+  textarea{ width:100%; height:160px; font:12px ui-monospace, monospace; }
+  .ok{ color:#3fb950; } .warn{ color:#f0883e; }
+</style></head>
+<body><main>
+<h1>Music test 3</h1>
+<p class="sub">Does Spotify come back BY ITSELF after a sound? This page never tells Spotify to play or pause. About 4 minutes.</p>
+
+<div class="card" id="intro">
+  <p class="big">Before you start</p>
+  <p>1. Close the poker clock tabs. 2. Open the Spotify app on this iPad and play a playlist. 3. Come back here. 4. Silent Mode off, volume up.</p>
+  <button id="startBtn">Start</button>
+</div>
+
+<div class="card hide" id="stepCard">
+  <p class="big" id="stepTitle"></p>
+  <p id="stepText"></p>
+  <button id="playBtn">Play the sound</button>
+  <div id="waitBox" class="hide"><p>Listen. Is the music coming back?</p><div class="count" id="count">10</div></div>
+  <div id="askBox" class="hide">
+    <p class="big">Did the music come back by itself?</p>
+    <div class="row"><button id="yesBtn">Yes</button><button id="noBtn" class="no">No</button></div>
+  </div>
+  <div id="fixBox" class="hide">
+    <p class="big warn">Open Spotify, press play, come back here.</p>
+    <button id="nextAfterFix">Music is playing again: next step</button>
+  </div>
+  <button id="stopBtn" class="alt">Something went wrong: show the results so far</button>
+</div>
+
+<div class="card hide" id="endCard">
+  <p class="big ok">Done. Thank you.</p>
+  <table id="resTable"></table>
+  <button id="copyBtn">Copy results</button>
+  <p id="copyMsg"></p>
+  <textarea id="copyBox" class="hide" readonly></textarea>
+  <button id="newBtn" class="alt">Start again (clears these results)</button>
+</div>
+<p class="sub" id="live"></p>
+</main>
+<script>
+/* Music test 3 (6 Dec 2026). Question: if the page LETS GO of the iPad's audio after a sound, does iPadOS let Spotify carry on by
+   itself (no Spotify command at all)? Six steps, one clip each (democracy-manifest, 4.4 s, the longest):
+   1 control = today's clock: 'playback' during the sound, then 'ambient' (expected: music stays off without a play command)
+   2 = 'playback' during the sound, then nothing changed
+   3, 4 = 'playback' during the sound, then let go: 'auto' + the audio element emptied
+   5, 6 = 'transient-solo' during the sound, then let go (last: in an old test this type stopped every player on the page)
+   The page only READS Spotify (GET /me/player and /me/player/devices with the clock's saved login, same site), never play/pause.
+   Results: localStorage poker_musictest3_v1 after every step + Copy results. */
+const KEY = 'poker_musictest3_v1', SP_AUTH_KEY = 'poker_spotify_auth_v1', SPOTIFY_CLIENT_ID = '1af2112558374cc08c7dd725e9be0654';
+const CLIP = 'sounds/democracy-manifest.m4a', WATCH = 10;
+const STEPS = [
+  { id: 'C',  name: 'Step 1 of 6 (check)', during: 'playback', after: 'ambient', text: 'The way the clock works today. The music will probably stay off: that is expected.' },
+  { id: 'N',  name: 'Step 2 of 6', during: 'playback', after: 'nothing', text: 'The page plays the sound and changes nothing afterwards.' },
+  { id: 'A1', name: 'Step 3 of 6', during: 'playback', after: 'letgo', text: 'New way A: the page lets go of the sound completely afterwards.' },
+  { id: 'A2', name: 'Step 4 of 6', during: 'playback', after: 'letgo', text: 'New way A again.' },
+  { id: 'B1', name: 'Step 5 of 6', during: 'transient-solo', after: 'letgo', text: 'New way B: a short-sound mode, then the page lets go.' },
+  { id: 'B2', name: 'Step 6 of 6', during: 'transient-solo', after: 'letgo', text: 'New way B again.' }];
+const $ = id => document.getElementById(id), now = () => performance.now(), wait = ms => new Promise(r => setTimeout(r, ms));
+let R = null, cur = null, T0 = now();
+function newR(){ return { v: 1, started: new Date().toISOString(), ua: navigator.userAgent, i: 0, steps: [] }; }
+function loadR(){ try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); return o && o.v === 1 && Array.isArray(o.steps) ? o : null; } catch (e) { return null; } }
+function saveR(){ try { localStorage.setItem(KEY, JSON.stringify(R)); } catch (e) {} }
+function live(s){ $('live').textContent = s; }
+const AS = navigator.audioSession;
+function sess(){ return AS ? AS.type + '/' + AS.state : 'none'; }
+function setType(t){ if (!AS) return 'no audioSession'; try { AS.type = t; return 'ok'; } catch (e) { return 'refused: ' + e.name; } }
+function ev(s, st){ st = st || cur; if (st) st.ev.push(((now() - st.t0) / 1000).toFixed(2) + ' ' + s); }
+if (AS) AS.addEventListener('statechange', () => ev('session ' + sess()));
+
+/* ---- Spotify: READ ONLY, with the clock's saved login (refreshed and saved the way the clock does it) ---- */
+let refreshP = null;
+function readAuth(){ try { return JSON.parse(localStorage.getItem(SP_AUTH_KEY) || 'null'); } catch (e) { return null; } }
+function refresh(a){ if (refreshP) return refreshP;
+  refreshP = (async () => { try {
+    const res = await fetch('https://accounts.spotify.com/api/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: a.refresh, client_id: SPOTIFY_CLIENT_ID }) });
+    if (!res.ok) return null;
+    const j = await res.json(), c = readAuth() || a;
+    const n = { access: j.access_token, refresh: j.refresh_token || c.refresh || a.refresh, exp: Date.now() + (j.expires_in || 3600) * 1000 - 60000 };
+    try { localStorage.setItem(SP_AUTH_KEY, JSON.stringify(n)); } catch (e) {}
+    return n.access; } catch (e) { return null; } finally { setTimeout(() => { refreshP = null; }, 0); } })();
+  return refreshP; }
+async function token(){ const a = readAuth(); if (!a || !a.refresh) return null; if (a.access && Date.now() <= a.exp) return a.access; return refresh(a); }
+async function get(path){ const t = await token(); if (!t) return { status: 'no login' };
+  try { const r = await Promise.race([fetch('https://api.spotify.com/v1' + path, { headers: { Authorization: 'Bearer ' + t } }), wait(6000).then(() => null)]);
+    if (!r) return { status: 'slow' }; let d = null; if (r.status === 200) { try { d = await r.json(); } catch (e) {} } return { status: r.status, d }; }
+  catch (e) { return { status: 'error' }; } }
+async function readSpotify(label, st){
+  const s = await get('/me/player'), dv = await get('/me/player/devices');
+  const playing = s.status === 200 && s.d ? (s.d.is_playing ? 'PLAYING' : 'paused') : s.status === 204 ? 'no active device' : String(s.status);
+  const devs = dv.status === 200 && dv.d && dv.d.devices ? dv.d.devices.map(x => x.type + (x.is_active ? '*' : '')).join(',') : String(dv.status);
+  const line = label + ': ' + playing + (s.d && s.d.device ? ' on ' + s.d.device.type : '') + ' | devices ' + devs;
+  ev(line, st); saveR(); return playing; }
+
+/* ---- one step ---- */
+function showStep(){
+  const st = STEPS[R.i];
+  if (!st) return showEnd();
+  $('intro').classList.add('hide'); $('endCard').classList.add('hide'); $('stepCard').classList.remove('hide');
+  $('stepTitle').textContent = st.name; $('stepText').textContent = st.text;
+  ['waitBox', 'askBox', 'fixBox'].forEach(x => $(x).classList.add('hide')); $('playBtn').classList.remove('hide'); $('playBtn').disabled = false;
+}
+async function runStep(){
+  const st = STEPS[R.i]; $('playBtn').disabled = true; $('playBtn').classList.add('hide');
+  cur = { id: st.id, during: st.during, after: st.after, t0: now(), ev: [] }; R.steps[R.i] = cur;
+  ev('session before ' + sess());
+  readSpotify('before the sound', cur).catch(() => {});   /* not awaited: play() must stay inside the tap (Spotify's state lags the iPad's pause by 1 s or more) */
+  ev('set ' + st.during + ': ' + setType(st.during));
+  const a = new Audio(CLIP); a.preload = 'auto'; a.load();
+  let ended = false, started = false;
+  a.addEventListener('playing', () => { started = true; ev('clip playing, session ' + sess()); });
+  a.addEventListener('error', () => ev('clip error ' + (a.error && a.error.code)));
+  const done = new Promise(res => a.addEventListener('ended', () => { ended = true; res(); }));
+  const me = cur;
+  try { const r = await Promise.race([a.play().then(() => 'ok'), wait(4000).then(() => 'slow')]); if (r === 'slow') ev('play() did not settle in 4 s'); } catch (e) { ev('play refused: ' + e.name); }
+  wait(2500).then(() => readSpotify('2.5 s into the sound', me)).catch(() => {});
+  await Promise.race([done, wait(9000)]);
+  ev(ended ? 'clip ended (' + a.currentTime.toFixed(2) + ' s)' : 'clip did not end in 9 s (at ' + a.currentTime.toFixed(2) + ' s, started ' + started + ')');
+  await wait(150);
+  if (st.after === 'ambient') ev('set ambient: ' + setType('ambient'));
+  else if (st.after === 'nothing') ev('nothing changed, session ' + sess());
+  else { ev('let go: set auto: ' + setType('auto')); try { a.pause(); a.removeAttribute('src'); a.load(); ev('audio element emptied'); } catch (e) { ev('empty failed ' + e.name); } }
+  $('waitBox').classList.remove('hide');
+  for (let s = WATCH; s > 0; s--){ $('count').textContent = s; if (s === WATCH - 4 || s === 2) readSpotify('after ' + (WATCH - s) + ' s', me).catch(() => {}); await wait(1000); }
+  $('waitBox').classList.add('hide'); $('askBox').classList.remove('hide'); saveR();
+}
+function answer(yes){
+  cur.ear = yes ? 'BACK' : 'NOT back'; ev('Igor: ' + cur.ear); saveR();
+  $('askBox').classList.add('hide');
+  if (yes || R.i === STEPS.length - 1){ R.i++; saveR(); showStep(); } else $('fixBox').classList.remove('hide');
+}
+/* ---- end ---- */
+function resultsText(){
+  const L = ['MUSIC TEST 3 ' + R.started + ' | ' + R.ua + ' | audioSession: ' + (AS ? 'yes' : 'no')];
+  R.steps.forEach(s => { if (s) L.push(s.id + ' (' + s.during + ' then ' + s.after + '): ' + (s.ear || 'no answer') + ' | ' + s.ev.join(' ; ')); });
+  return L.join('\n'); }
+function showEnd(){
+  $('intro').classList.add('hide'); $('stepCard').classList.add('hide'); $('endCard').classList.remove('hide');
+  $('resTable').innerHTML = '<tr><th>Step</th><th>Way</th><th>Music came back by itself?</th></tr>' + R.steps.map((s, i) => s ? '<tr><td>' + (i + 1) + '</td><td>' + s.during + ' then ' + (s.after === 'letgo' ? 'let go' : s.after) + '</td><td>' + (s.ear || '-') + '</td></tr>' : '').join('');
+}
+$('copyBtn').addEventListener('click', () => {
+  const text = resultsText(), box = $('copyBox'); box.value = text;
+  const fallback = () => { box.classList.remove('hide'); box.focus(); box.select(); box.setSelectionRange(0, text.length); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    $('copyMsg').textContent = ok ? '✓ Copied. Paste it to Claude.' : 'Select all the text in the box, copy it and paste it to Claude.'; };
+  try { const p = navigator.clipboard && navigator.clipboard.writeText(text);
+    if (p && p.then) p.then(() => { $('copyMsg').textContent = '✓ Copied. Paste it to Claude.'; }, fallback); else fallback(); } catch (e) { fallback(); } });
+$('startBtn').addEventListener('click', () => { R = loadR() || newR(); saveR(); showStep(); });
+$('playBtn').addEventListener('click', () => runStep());
+$('yesBtn').addEventListener('click', () => answer(true));
+$('noBtn').addEventListener('click', () => answer(false));
+$('stopBtn').addEventListener('click', () => showEnd());
+$('nextAfterFix').addEventListener('click', () => { R.i++; saveR(); showStep(); });
+$('newBtn').addEventListener('click', () => { if (!confirm('Start again? These results will be cleared.')) return; R = newR(); saveR(); showStep(); });
+(() => { const o = loadR(); if (o){ R = o; if (R.i >= STEPS.length) showEnd(); else { $('startBtn').textContent = 'Carry on (step ' + (R.i + 1) + ' of ' + STEPS.length + ')'; } } })();
+</script>
+</body></html>

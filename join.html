@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="classic">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -188,18 +188,27 @@ function connect(){
   if (!ROOM) return;
   if (!peer || peer.destroyed){
     peer = new Peer({ debug: 0, config: PEER_CONFIG }); armTry();
-    peer.on('open', () => openConn());
+    peer.on('open', () => { if (conn && conn.open) return; tryLink(); });   /* PREVIEW 12: back on the server with a working link: keep it */
     peer.on('disconnected', () => { setTimeout(() => { if (peer && !peer.destroyed && peer.disconnected){ try { peer.reconnect(); } catch (e) { retry(); } } }, 500); });
     peer.on('error', (err) => {
-      if (err && err.type === 'peer-unavailable'){ pill('Clock offline — waiting…', 'off'); setLive(false); retry(); return; }
+      if (err && err.type === 'peer-unavailable'){
+        if (conn && conn.open) return;                                      /* PREVIEW 12: a late "clock not found" for an older try; this link works */
+        pill('Clock offline — waiting…', 'off'); setLive(false); retry(); return; }
       if (err && ['network', 'server-error', 'socket-error', 'socket-closed', 'disconnected'].includes(err.type)){ try { peer.destroy(); } catch (e) {} peer = null; }
       setLive(false); pill('Reconnecting…'); retry();
     });
   } else if (peer.disconnected){ armTry(); try { peer.reconnect(); } catch (e) { try { peer.destroy(); } catch (x) {} peer = null; retry(); } }
-  else if (peer.open) openConn();
+  else if (peer.open) tryLink();
 }
+/* PREVIEW 12: a new link by itself (a retry, or the phone back on the server) at most once per TRY_MS; reconnectNow (watchdog,
+   wake, Wi-Fi back, a tap not delivered) may start one at once */
+let lastTry = 0;
+function tryLink(){ const w = lastTry + TRY_MS - Date.now(); if (w > 0){ clearTimeout(retryT); retryT = setTimeout(connect, w); return; } openConn(); }
 function openConn(){
-  try { if (conn) conn.close(); } catch (e) {}
+  /* PREVIEW 12: let go of the old link BEFORE closing it: its close event must not count as this new try dying (it called
+     retry(), whose timer closed the next link as soon as it opened: one new link a second, 2 Dec 23:56) */
+  const old = conn; conn = null; lastTry = Date.now();
+  try { if (old) old.close(); } catch (e) {}
   const c = peer.connect(HOST, { reliable: true, serialization: 'json' }); conn = c; armTry();
   c.on('open', () => { if (c !== conn) return; disarmTry(); backoff = 1000; lastMsg = Date.now(); setLive(true); pill('Live', 'live'); hello(); });
   c.on('data', (d) => { if (c !== conn) return; lastMsg = Date.now(); onData(d); });
@@ -207,7 +216,7 @@ function openConn(){
   c.on('close', dead); c.on('error', dead);
 }
 function retry(){ clearTimeout(retryT); retryT = setTimeout(connect, backoff); backoff = Math.min(5000, backoff * 1.6); }
-function reconnectNow(){ backoff = 1000; if (conn){ try { conn.close(); } catch (e) {} conn = null; } setLive(false); pill('Reconnecting…'); connect(); }
+function reconnectNow(){ backoff = 1000; lastTry = 0; if (conn){ const old = conn; conn = null; try { old.close(); } catch (e) {} } setLive(false); pill('Reconnecting…'); connect(); }
 function send(msg){ try { if (conn && conn.open) conn.send(msg); } catch (e) {} }
 function myName(){ return me && me.name ? me.name : null; }
 function hello(){ send({ t: 'hello', name: myName() }); }
@@ -224,16 +233,29 @@ function sendTracked(msg, okText){
 /* watchdog: the iPad talks every 5 s; 12 s of silence = the link died (phone slept, Wi-Fi blip) */
 setInterval(() => { if (live && Date.now() - lastMsg > 12000) reconnectNow(); else if (live) send({ t: 'ping', name: myName() }); }, 4000);
 /* coming back to the phone / tab: check at once instead of waiting for the watchdog */
-const wake = () => { if (document.hidden) return; if (!live || Date.now() - lastMsg > 6000) reconnectNow(); };
+const wake = () => { if (document.hidden) return;
+  if (!live && conn && !conn.open && Date.now() - lastTry < TRY_MS) return;   /* PREVIEW 12: a try under way (its deadline restarts it) */
+  if (!live || Date.now() - lastMsg > 6000) reconnectNow(); };
 document.addEventListener('visibilitychange', wake);
 window.addEventListener('pageshow', wake);
 window.addEventListener('online', () => reconnectNow());
 window.addEventListener('focus', wake);
 
+/* PREVIEW 11: the phone follows the clock's theme. Each state message names it; a non-Classic theme's phone stylesheet
+   (themes/phone-<name>.css, every rule under html[data-theme="<name>"]) is added once and kept, so switching back and forth
+   costs nothing. Classic = no extra file. Only the clock's own theme names are accepted. */
+const PHONE_THEMES = ['casino', 'broadcast', 'neon'];
+function applyTheme(t){
+  const name = PHONE_THEMES.includes(t) ? t : 'classic', html = document.documentElement;
+  if (name !== 'classic' && !document.getElementById('phoneTheme-' + name)){
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.id = 'phoneTheme-' + name; l.href = 'themes/phone-' + name + '.css'; document.head.appendChild(l); }
+  if (html.dataset.theme !== name) html.dataset.theme = name;
+}
+
 /* ---------- messages from the iPad ---------- */
 function onData(d){
   if (!d || typeof d !== 'object') return;
-  if (d.t === 'state'){ state = d; recvAt = performance.now(); if (d.photoRev !== photoRev) send({ t: 'photos' }); render(); return; }
+  if (d.t === 'state'){ state = d; recvAt = performance.now(); applyTheme(d.theme); if (d.photoRev !== photoRev) send({ t: 'photos' }); render(); return; }
   if (d.t === 'photos'){ photos = d.photos || []; photoRev = d.rev; render(); return; }
   if (d.t === 'emoji'){ flyEmoji(d.e, d.name); return; }
   if (d.t === 'ack'){ const p = pending.get(d.id); if (!p) return; clearTimeout(p.t); pending.delete(d.id); receipt(d.ok ? p.okText : '✗ ' + (d.why || 'Not accepted'), !d.ok); }
@@ -254,10 +276,10 @@ function render(){
   /* level */
   const T = state.type;
   $('lv').innerHTML = T === 'level' ? 'Level ' + state.levelNo + ' <span>of ' + state.levelsTotal + '</span>'
-    : T === 'transition' ? 'Next up · Level ' + state.levelNo : T === 'cover' ? 'Not started' : T === 'headsup' ? 'Heads up' : 'Game over';
+    : T === 'transition' ? 'Next up · Level ' + state.levelNo : T === 'break' ? 'Break' : T === 'cover' ? 'Not started' : T === 'headsup' ? 'Heads up' : 'Game over';
   $('blinds').innerHTML = state.sb != null ? 'Blinds <b>' + fmt(state.sb) + ' / ' + fmt(state.bb) + '</b>' : '';
   document.querySelector('.card.clock').classList.toggle('trans', T === 'transition');
-  $('next').innerHTML = T === 'transition' ? 'Starting…' : state.next ? 'Next · Level ' + state.next.n + ' · <b>' + fmt(state.next.sb) + ' / ' + fmt(state.next.bb) + '</b>' : (T === 'level' ? '<b>Final level</b>' : '');
+  $('next').innerHTML = T === 'transition' ? 'Starting…' : state.next ? 'Next · ' + (state.next.brk ? 'Break ' + (+state.next.brk) + ' min, then ' : '') + 'Level ' + state.next.n + ' · <b>' + fmt(state.next.sb) + ' / ' + fmt(state.next.bb) + '</b>' : (T === 'level' ? '<b>Final level</b>' : '');
   tick();
   /* me */
   const i = myIndex(), mine = i >= 0 ? state.players[i] : null;

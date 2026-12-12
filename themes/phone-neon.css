@@ -1,0 +1,94 @@
+/* PREVIEW 11 (contract A): the players' phone page (join.html) in NEON ARCADE. CSS only, every rule under
+   html[data-theme="neon"], written against join.html's own markup. No web fonts are loaded on the phone for a theme, so
+   the neon fonts are named first (used if the phone has them) and Oswald / the system fonts carry it otherwise; the look
+   comes from colour, neon borders and layered shadows. No filters, no 3D, no new animations (the page's own keyframes only). */
+html[data-theme="neon"]{ --nx-bg:#07030f; --nx-m:#ff2bd6; --nx-c:#22f2ff; --nx-l:#b4ff39; --nx-a:#ffbb2e; --nx-r:#ff3b5c; --nx-ink:#f3eeff;
+  --nx-mg:rgba(255,43,214,.7); --nx-cg:rgba(34,242,255,.7); --nx-lg:rgba(180,255,57,.65); --nx-ag:rgba(255,187,46,.7); --nx-rg:rgba(255,59,92,.75);
+  --nx-sign:'Tilt Neon', 'Avenir Next', 'Oswald', system-ui, sans-serif; --nx-num:'Bungee', 'Oswald', system-ui, sans-serif;
+  --nx-sym:-apple-system, "Helvetica Neue", "Apple Symbols", sans-serif;
+  --gold:#22f2ff; --gold-light:#9ffbff; --gold-deep:#ff2bd6; --cream:#f3eeff; --ink:#07030f; --amber:#ffbb2e; --red:#ff3b5c;
+  background:#07030f; }
+html[data-theme="neon"] body{ color:#f3eeff; font-family:var(--nx-sign);
+  background:
+    linear-gradient(180deg, #0c0519 0%, rgba(12,5,25,.92) 45%, rgba(12,5,25,0) 85%),
+    repeating-linear-gradient(90deg, rgba(255,43,214,.16) 0 1px, transparent 1px 44px),
+    repeating-linear-gradient(0deg, rgba(255,43,214,.16) 0 1px, transparent 1px 44px),
+    radial-gradient(90% 50% at 50% 100%, rgba(255,43,214,.28), rgba(255,43,214,0) 70%),
+    radial-gradient(130% 70% at 50% 0%, #1a0b33 0%, #0b0518 55%, #07030f 100%) fixed, #07030f; }
+/* top bar */
+html[data-theme="neon"] .brand{ font-family:var(--nx-sign); color:#ffd6f7; letter-spacing:.22em; text-shadow:0 0 4px #fff, 0 0 10px var(--nx-m), 0 0 22px var(--nx-mg); }
+html[data-theme="neon"] #pill, html[data-theme="neon"] .pill{ font-family:var(--nx-sign); color:#cffcff; background:rgba(9,4,20,.85); border:1.5px solid var(--nx-c); box-shadow:0 0 8px var(--nx-cg); }
+html[data-theme="neon"] .pill::before{ background:var(--nx-a); box-shadow:0 0 6px var(--nx-a); }
+html[data-theme="neon"] .pill.live::before{ background:var(--nx-l); box-shadow:0 0 6px var(--nx-l); }
+html[data-theme="neon"] .pill.off{ border-color:var(--nx-r); box-shadow:0 0 8px var(--nx-rg); color:#ffd6dd; }
+html[data-theme="neon"] .pill.off::before{ background:var(--nx-r); box-shadow:0 0 6px var(--nx-r); }
+/* cards = arcade cabinets */
+html[data-theme="neon"] .card{ background:linear-gradient(180deg, rgba(22,9,40,.92), rgba(8,4,18,.94)); border:2px solid rgba(34,242,255,.6); border-radius:16px;
+  box-shadow:0 0 12px rgba(34,242,255,.35), inset 0 0 14px rgba(34,242,255,.1); }
+html[data-theme="neon"] .k{ font-family:var(--nx-sign); color:var(--nx-c); letter-spacing:.2em; text-shadow:0 0 8px var(--nx-cg); }
+/* the clock card: magenta level, a huge glowing countdown, lime / amber blinds */
+html[data-theme="neon"] .card.clock{ border-color:var(--nx-m); box-shadow:0 0 16px var(--nx-mg), 0 0 44px rgba(255,43,214,.2), inset 0 0 18px rgba(255,43,214,.18); }
+html[data-theme="neon"] .lv{ font-family:var(--nx-sign); font-weight:400; text-transform:uppercase; letter-spacing:.12em; color:#ffd6f7; text-shadow:0 0 4px #fff, 0 0 10px var(--nx-m), 0 0 22px var(--nx-mg); }
+html[data-theme="neon"] .lv span{ color:#9ffbff; text-shadow:0 0 8px var(--nx-cg); }
+html[data-theme="neon"] .time{ font-family:var(--nx-num); font-weight:700; color:#fff; letter-spacing:.01em;
+  text-shadow:0 0 .02em #fff, 0 0 .06em var(--nx-c), 0 0 .16em var(--nx-cg), 0 0 .34em rgba(34,242,255,.35); }
+html[data-theme="neon"] .time.paused{ color:#fff0c6; text-shadow:0 0 .02em #fff, 0 0 .06em var(--nx-a), 0 0 .16em var(--nx-ag); }
+html[data-theme="neon"] .blinds{ font-family:var(--nx-sign); text-transform:uppercase; color:#e6dcff; }
+html[data-theme="neon"] .blinds b{ font-family:var(--nx-num); color:#efffd4; text-shadow:0 0 6px var(--nx-l), 0 0 16px var(--nx-lg); }
+html[data-theme="neon"] .next{ font-family:var(--nx-sign); color:rgba(159,251,255,.8); }
+html[data-theme="neon"] .next b{ color:#fff; text-shadow:0 0 8px var(--nx-mg); }
+/* "Next up": the page's own colour flash, darkened under neon scanlines, in a magenta tube */
+html[data-theme="neon"] .clock.trans{ border:2px solid var(--nx-m); box-shadow:0 0 18px var(--nx-mg), inset 0 0 0 2px rgba(255,255,255,.12);
+  background-image:repeating-linear-gradient(0deg, rgba(7,3,15,.4) 0 2px, transparent 2px 6px), linear-gradient(rgba(40,4,60,.45), rgba(40,4,60,.45)); }
+html[data-theme="neon"] .clock.trans .lv, html[data-theme="neon"] .clock.trans .time, html[data-theme="neon"] .clock.trans .blinds, html[data-theme="neon"] .clock.trans .next{ color:#fff;
+  text-shadow:0 0 6px rgba(0,0,0,.8), 0 0 14px rgba(255,255,255,.45); }
+/* me: my photo, name and chips + the chip buttons */
+html[data-theme="neon"] .ava{ font-family:var(--nx-num); border:2px solid var(--nx-c); background-color:#150a28; color:var(--nx-c); box-shadow:0 0 10px var(--nx-cg); text-shadow:0 0 8px var(--nx-cg); }
+html[data-theme="neon"] .me-name{ font-family:var(--nx-sign); font-weight:400; text-transform:uppercase; letter-spacing:.06em; color:#fff; text-shadow:0 0 8px var(--nx-mg); }
+html[data-theme="neon"] .me-chips{ font-family:var(--nx-num); color:#fff4cf; text-shadow:0 0 .05em #fff, 0 0 .14em var(--nx-a), 0 0 .35em var(--nx-ag); }
+html[data-theme="neon"] .btn{ font-family:var(--nx-num); font-weight:700; color:#f1ffd9; background:rgba(16,30,4,.9); border:2px solid var(--nx-l);
+  box-shadow:0 0 10px var(--nx-lg), inset 0 0 10px rgba(180,255,57,.2); text-shadow:0 0 6px var(--nx-lg); }
+html[data-theme="neon"] .btn.ghost{ color:#cffcff; background:rgba(9,4,20,.9); border:2px solid var(--nx-c); box-shadow:0 0 10px var(--nx-cg), inset 0 0 10px rgba(34,242,255,.15); text-shadow:0 0 6px var(--nx-cg); }
+html[data-theme="neon"] .btn.danger{ color:#ffd6dd; background:rgba(30,4,10,.9); border:2px solid var(--nx-r); box-shadow:0 0 10px var(--nx-rg); text-shadow:0 0 6px var(--nx-rg); }
+html[data-theme="neon"] .set input{ font-family:var(--nx-num); color:#fff; background:#0b0518; border:1.5px solid var(--nx-c); box-shadow:inset 0 0 10px rgba(34,242,255,.15); }
+html[data-theme="neon"] .set input::placeholder{ font-family:var(--nx-sign); color:rgba(207,196,255,.5); }
+html[data-theme="neon"] .note{ color:rgba(226,214,255,.65); }
+/* emojis: dark keys with a neon rim (the emoji glyphs are the phone's own) */
+html[data-theme="neon"] #emojis button{ background:rgba(9,4,20,.9); border:1.5px solid rgba(255,43,214,.55); box-shadow:0 0 8px rgba(255,43,214,.3), inset 0 0 8px rgba(255,43,214,.12); }
+html[data-theme="neon"] #emojis button:nth-child(4n+2){ border-color:rgba(34,242,255,.55); box-shadow:0 0 8px rgba(34,242,255,.3), inset 0 0 8px rgba(34,242,255,.12); }
+html[data-theme="neon"] #emojis button:nth-child(4n+3){ border-color:rgba(180,255,57,.5); box-shadow:0 0 8px rgba(180,255,57,.28), inset 0 0 8px rgba(180,255,57,.1); }
+html[data-theme="neon"] #emojis button:nth-child(4n+4){ border-color:rgba(255,187,46,.55); box-shadow:0 0 8px rgba(255,187,46,.3), inset 0 0 8px rgba(255,187,46,.12); }
+html[data-theme="neon"] #emojis button:active{ background:rgba(255,43,214,.3); }
+/* now playing */
+html[data-theme="neon"] #npCard{ border-color:var(--nx-m); box-shadow:0 0 12px var(--nx-mg), inset 0 0 12px rgba(255,43,214,.14); }
+html[data-theme="neon"] #npCard .k{ color:var(--nx-m); text-shadow:0 0 8px var(--nx-mg); }
+html[data-theme="neon"] .np-t{ font-family:var(--nx-sign); font-weight:400; color:#fff; text-shadow:0 0 8px rgba(255,255,255,.35); }
+html[data-theme="neon"] .np-a{ font-family:var(--nx-sign); color:#9ffbff; }
+html[data-theme="neon"] .np-p{ color:var(--nx-a); text-shadow:0 0 6px var(--nx-ag); }
+/* chip count = the high-score table */
+html[data-theme="neon"] #list{ counter-reset:nxr; }
+html[data-theme="neon"] #list .row{ counter-increment:nxr; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.08); }
+html[data-theme="neon"] #list .row::before{ content:counter(nxr); min-width:1.2em; text-align:center; font-family:var(--nx-num); font-size:.8rem; color:var(--nx-l); text-shadow:0 0 6px var(--nx-lg); }
+html[data-theme="neon"] #list .row:first-child{ background:linear-gradient(180deg, rgba(255,187,46,.22), rgba(255,187,46,.06)); border:1.5px solid var(--nx-a); box-shadow:0 0 12px var(--nx-ag); }
+html[data-theme="neon"] #list .row:first-child::before{ content:'HI'; color:var(--nx-a); text-shadow:0 0 6px var(--nx-ag); }
+html[data-theme="neon"] #list .row .nm{ font-family:var(--nx-sign); text-transform:uppercase; letter-spacing:.04em; color:#e6dcff; }
+html[data-theme="neon"] #list .row .ct{ font-family:var(--nx-num); color:#fff; text-shadow:0 0 6px var(--nx-cg); }
+html[data-theme="neon"] #list .row:first-child .ct{ color:#fff3d1; text-shadow:0 0 6px var(--nx-a), 0 0 14px var(--nx-ag); }
+html[data-theme="neon"] #list .row.mine{ outline:2px solid var(--nx-m); outline-offset:0; box-shadow:0 0 12px var(--nx-mg); }
+html[data-theme="neon"] #list .row.out{ opacity:.5; border-color:rgba(255,59,92,.4); }
+html[data-theme="neon"] #list .row.out .ct{ color:var(--nx-r); text-shadow:0 0 6px var(--nx-rg); letter-spacing:.12em; }
+html[data-theme="neon"] #list .row.out::before{ content:'✕'; font-family:var(--nx-sym); color:var(--nx-r); text-shadow:0 0 6px var(--nx-rg); }
+html[data-theme="neon"] #pot{ font-family:var(--nx-sign); color:rgba(159,251,255,.75); }
+html[data-theme="neon"] #pot b{ font-family:var(--nx-num); color:#fff4cf; text-shadow:0 0 6px var(--nx-a), 0 0 16px var(--nx-ag); }
+/* name picker, links, messages */
+html[data-theme="neon"] #picker{ border-color:var(--nx-m); box-shadow:0 0 14px var(--nx-mg), inset 0 0 14px rgba(255,43,214,.15); }
+html[data-theme="neon"] .pick button{ font-family:var(--nx-sign); text-transform:uppercase; letter-spacing:.06em; }
+html[data-theme="neon"] .link{ font-family:var(--nx-sign); color:rgba(159,251,255,.75); }
+html[data-theme="neon"] .big-msg{ color:#e6dcff; }
+/* emoji fly-up + its name tag; delivery receipts */
+html[data-theme="neon"] .fly{ text-shadow:0 0 14px rgba(255,255,255,.45); }
+html[data-theme="neon"] .fly small{ font-family:var(--nx-sign); color:#ffe0f8; background:rgba(9,4,20,.88); border:1px solid var(--nx-m); border-radius:6px; padding:.25em .6em; margin-top:.2em;
+  box-shadow:0 0 8px var(--nx-mg); text-shadow:0 0 6px var(--nx-m); }
+html[data-theme="neon"] .receipt{ font-family:var(--nx-sign); background:rgba(9,4,20,.94); border:1.5px solid var(--nx-l); color:#efffd4; box-shadow:0 0 12px var(--nx-lg); }
+html[data-theme="neon"] .receipt.bad{ border-color:var(--nx-r); color:#ffd6dd; box-shadow:0 0 12px var(--nx-rg); }
+html[data-theme="neon"] body{ min-height:100vh; }

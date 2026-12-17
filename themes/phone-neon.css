@@ -92,3 +92,48 @@ html[data-theme="neon"] .fly small{ font-family:var(--nx-sign); color:#ffe0f8; b
 html[data-theme="neon"] .receipt{ font-family:var(--nx-sign); background:rgba(9,4,20,.94); border:1.5px solid var(--nx-l); color:#efffd4; box-shadow:0 0 12px var(--nx-lg); }
 html[data-theme="neon"] .receipt.bad{ border-color:var(--nx-r); color:#ffd6dd; box-shadow:0 0 12px var(--nx-rg); }
 html[data-theme="neon"] body{ min-height:100vh; }
+/* PREVIEW 14: the host's phone — Host button + host panel (neon sign look; glows are static, nothing animates) */
+html[data-theme="neon"] .host-btn{ font-family:var(--nx-sign); letter-spacing:.18em; color:#fff3d1; background:rgba(30,18,2,.9); border:1.5px solid var(--nx-a); box-shadow:0 0 8px var(--nx-ag); text-shadow:0 0 6px var(--nx-ag); }
+html[data-theme="neon"] .hp{ background:radial-gradient(90% 50% at 50% 100%, rgba(255,43,214,.22), rgba(255,43,214,0) 70%), radial-gradient(130% 70% at 50% 0%, #1a0b33 0%, #0b0518 55%, #07030f 100%), #07030f; }
+html[data-theme="neon"] .hp-title{ font-family:var(--nx-sign); color:#ffd6f7; text-shadow:0 0 4px #fff, 0 0 10px var(--nx-m), 0 0 22px var(--nx-mg); }
+html[data-theme="neon"] .hp-x{ color:#cffcff; background:rgba(9,4,20,.9); border:1.5px solid var(--nx-c); box-shadow:0 0 8px var(--nx-cg); }
+html[data-theme="neon"] .hp-tabs{ background:rgba(9,4,20,.85); border:1.5px solid rgba(34,242,255,.5); box-shadow:0 0 8px rgba(34,242,255,.3); }
+html[data-theme="neon"] .hp-tabs button{ font-family:var(--nx-sign); color:#cffcff; }
+html[data-theme="neon"] .hp-tabs button[aria-selected="true"]{ color:#07030f; background:var(--nx-c); box-shadow:0 0 10px var(--nx-cg); }
+html[data-theme="neon"] .hp-hint{ font-family:var(--nx-sign); color:#fff3d1; background:rgba(30,18,2,.9); border:1.5px solid var(--nx-a); box-shadow:0 0 8px var(--nx-ag); }
+html[data-theme="neon"] .hp-r .bi{ font-family:var(--nx-num); color:#cffcff; }
+html[data-theme="neon"] #hpList .row{ background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.08); }
+html[data-theme="neon"] #hpList .row .nm{ font-family:var(--nx-sign); text-transform:uppercase; letter-spacing:.04em; color:#e6dcff; }
+html[data-theme="neon"] #hpList .row .ct{ font-family:var(--nx-num); color:#fff; text-shadow:0 0 6px var(--nx-cg); }
+html[data-theme="neon"] #hpList .row.out .ct{ color:var(--nx-r); text-shadow:0 0 6px var(--nx-rg); }
+html[data-theme="neon"] .hp-seat.open .hp-r{ outline:2px solid var(--nx-m); box-shadow:0 0 12px var(--nx-mg); }
+/* PREVIEW 14 (task B): Blinds, Players (setup) and Extras in the neon sign look (static glows, nothing animates) */
+html[data-theme="neon"] .hp-lv-h span{ font-family:var(--nx-sign); letter-spacing:.04em; color:var(--nx-c); text-shadow:0 0 6px var(--nx-cg); }
+html[data-theme="neon"] .hp-lvn b{ font-family:var(--nx-num); color:#fff; }
+html[data-theme="neon"] .hp-num{ font-family:var(--nx-num); font-size:.92rem; letter-spacing:0; color:#fff; background:#0b0518; border:1.5px solid var(--nx-c); box-shadow:inset 0 0 10px rgba(34,242,255,.15); }
+html[data-theme="neon"] .hp-lv.now .hp-num{ border-color:var(--nx-m); box-shadow:0 0 8px var(--nx-mg), inset 0 0 10px rgba(255,43,214,.15); }
+html[data-theme="neon"] .hp-now{ font-family:var(--nx-sign); color:#07030f; background:var(--nx-m); box-shadow:0 0 6px var(--nx-mg); }
+html[data-theme="neon"] .hp-del{ color:#ffd6dd; background:rgba(30,4,10,.9); border:1.5px solid var(--nx-r); box-shadow:0 0 8px var(--nx-rg); }
+html[data-theme="neon"] .hp-brk, html[data-theme="neon"] .hp-sw{ color:#e6dcff; }
+html[data-theme="neon"] .hp-brk{ font-size:1rem; }
+html[data-theme="neon"] .hp-sw input{ background:#0b0518; border:1.5px solid var(--nx-c); box-shadow:0 0 6px var(--nx-cg); }
+html[data-theme="neon"] .hp-sw input::after{ background:#cffcff; }
+html[data-theme="neon"] .hp-sw input:checked{ background:rgba(16,30,4,.9); border-color:var(--nx-l); box-shadow:0 0 8px var(--nx-lg); }
+html[data-theme="neon"] .hp-sw input:checked::after{ background:var(--nx-l); }
+/* PREVIEW 14 (task C): Money in the neon sign look (static glows, nothing animates) */
+html[data-theme="neon"] .hp-tick input{ background:#0b0518; border:1.5px solid var(--nx-c); box-shadow:0 0 6px var(--nx-cg); }
+html[data-theme="neon"] .hp-tick input:checked{ background:var(--nx-c); border-color:var(--nx-c); }
+html[data-theme="neon"] .hp-tick input:checked::after{ border-color:#07030f; }
+html[data-theme="neon"] .hp-mr{ background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.08); }
+html[data-theme="neon"] .hp-mnm .nm{ color:#e6dcff; } html[data-theme="neon"] .hp-mch{ color:rgba(226,214,255,.6); }
+html[data-theme="neon"] .hp-mbuy, html[data-theme="neon"] .hp-place span{ color:#e6dcff; }
+html[data-theme="neon"] .hp-cur, html[data-theme="neon"] .hp-pct, html[data-theme="neon"] .hp-place{ color:var(--nx-c); text-shadow:0 0 6px var(--nx-cg); }
+html[data-theme="neon"] .hp-msh{ font-family:var(--nx-num); color:#fff1c8; text-shadow:0 0 6px var(--nx-ag); }
+html[data-theme="neon"] .hp-mt th{ color:var(--nx-c); text-shadow:0 0 6px var(--nx-cg); }
+html[data-theme="neon"] .hp-mt td{ color:#f3eeff; border-top-color:rgba(255,255,255,.08); }
+html[data-theme="neon"] .hp-mt tfoot td{ color:#fff1c8; text-shadow:0 0 6px var(--nx-ag); } html[data-theme="neon"] .hp-mt tfoot tr{ background:rgba(255,187,46,.12); }
+html[data-theme="neon"] .hp-mt .pos{ color:var(--nx-l); text-shadow:0 0 6px var(--nx-lg); } html[data-theme="neon"] .hp-mt .neg{ color:#ff8fa3; text-shadow:0 0 6px var(--nx-rg); }
+html[data-theme="neon"] .hp-mnote{ background:rgba(255,187,46,.1); border:1.5px solid var(--nx-a); color:#fff1c8; box-shadow:0 0 10px rgba(255,187,46,.25); }
+html[data-theme="neon"] .hp-mmiss{ background:rgba(255,59,92,.12); border:1.5px solid var(--nx-r); color:#ffd6dd; box-shadow:0 0 10px rgba(255,59,92,.3); }
+html[data-theme="neon"] .hp-mt th, html[data-theme="neon"] .hp-mt td{ padding-left:3px; padding-right:3px; }   /* task C fix 1: 7-digit amounts fit at 375 px */
+html[data-theme="neon"] .hp-mt td{ font-size:.95rem; letter-spacing:0; }

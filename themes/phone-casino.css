@@ -62,3 +62,40 @@ html[data-theme="casino"] .receipt{ background:linear-gradient(180deg,rgba(36,26
 html[data-theme="casino"] .receipt.bad{ border-color:rgba(194,58,50,.8); color:#f3b2ab; }
 html[data-theme="casino"] .big-msg{ color:var(--cn-ivory); }
 html[data-theme="casino"] .card.clock.trans{ background-image:none; }   /* the flash colours show through (Next up signal) */
+/* PREVIEW 14: the host's phone — Host button + host panel (gold plaque look) */
+html[data-theme="casino"] .host-btn{ font-family:var(--cn-serif); letter-spacing:.2em; color:#1d1407; background:var(--cn-gold-btn); border:1px solid #fff0bf; box-shadow:0 0 0 1px #6b4a17, 0 3px 8px rgba(0,0,0,.5); }
+html[data-theme="casino"] .hp{ background:radial-gradient(90% 40% at 50% 0%, rgba(255,196,120,.16), transparent 70%), radial-gradient(130% 90% at 50% 20%, #1d140d 0%, #0f0a07 60%, #050302 100%), #0a0705; }
+html[data-theme="casino"] .hp-title{ font-family:var(--cn-serif); color:var(--cn-gold-hi); letter-spacing:.3em; }
+html[data-theme="casino"] .hp-x{ color:var(--cn-ivory); background:linear-gradient(180deg,#241a12,#0b0806); border:1px solid rgba(216,176,98,.55); }
+html[data-theme="casino"] .hp-tabs{ background:linear-gradient(180deg,#140e0a,#0b0806); border:1px solid rgba(216,176,98,.45); }
+html[data-theme="casino"] .hp-tabs button{ font-family:var(--cn-serif); font-size:.74rem; letter-spacing:.01em; color:var(--cn-ivory-dim); }   /* five tabs fit at 375 */
+html[data-theme="casino"] .hp-tabs button[aria-selected="true"]{ color:#1d1407; background:var(--cn-gold-btn); }
+html[data-theme="casino"] .hp-hint{ font-family:var(--cn-serif); color:#1d1407; background:#f0b44a; }
+html[data-theme="casino"] .hp-r .bi{ color:var(--cn-ivory-dim); }
+html[data-theme="casino"] .hp-seat.open .hp-r{ outline-color:var(--cn-gold-hi); }
+/* PREVIEW 14 (task B): Blinds, Players (setup) and Extras in the gold plaque look (nothing animates) */
+html[data-theme="casino"] .hp-lv-h span{ font-family:var(--cn-serif); font-weight:700; letter-spacing:.06em; color:var(--cn-gold); }
+html[data-theme="casino"] .hp-lvn b{ color:var(--cn-ivory); }
+html[data-theme="casino"] .hp-num{ color:var(--cn-ivory); background:linear-gradient(180deg,#070504,#140e0a); border:1px solid rgba(216,176,98,.5); box-shadow:inset 0 2px 6px rgba(0,0,0,.7); }
+html[data-theme="casino"] .hp-lv.now .hp-num{ border-color:var(--cn-gold-hi); box-shadow:inset 0 2px 6px rgba(0,0,0,.7), 0 0 0 1px rgba(247,226,166,.5); }
+html[data-theme="casino"] .hp-now{ font-family:var(--cn-serif); color:#1d1407; background:var(--cn-gold-btn); }
+html[data-theme="casino"] .hp-del{ color:#f3b2ab; background:linear-gradient(180deg,#2a1210,#120706); border:1px solid rgba(194,58,50,.8); }
+html[data-theme="casino"] .hp-brk, html[data-theme="casino"] .hp-sw{ color:var(--cn-ivory); }
+html[data-theme="casino"] .hp-sw input{ background:linear-gradient(180deg,#070504,#140e0a); border-color:rgba(216,176,98,.5); }
+html[data-theme="casino"] .hp-sw input::after{ background:var(--cn-ivory-dim); }
+html[data-theme="casino"] .hp-sw input:checked{ background:var(--cn-gold-btn); border-color:#fff0bf; }
+html[data-theme="casino"] .hp-sw input:checked::after{ background:#1d1407; }
+/* PREVIEW 14 (task C): Money in the gold plaque look (nothing animates) */
+html[data-theme="casino"] .hp-tick input{ background:linear-gradient(180deg,#070504,#140e0a); border-color:rgba(216,176,98,.7); }
+html[data-theme="casino"] .hp-tick input:checked{ background:var(--cn-gold-btn); border-color:#fff0bf; }
+html[data-theme="casino"] .hp-tick input:checked::after{ border-color:#1d1407; }
+html[data-theme="casino"] .hp-mr{ background:linear-gradient(180deg,rgba(255,236,200,.06),rgba(255,236,200,.02)); border:1px solid rgba(216,176,98,.18); }
+html[data-theme="casino"] .hp-mnm .nm, html[data-theme="casino"] .hp-mbuy, html[data-theme="casino"] .hp-place span{ color:var(--cn-ivory); }
+html[data-theme="casino"] .hp-mch{ color:var(--cn-ivory-dim); }
+html[data-theme="casino"] .hp-cur, html[data-theme="casino"] .hp-pct, html[data-theme="casino"] .hp-place, html[data-theme="casino"] .hp-msh{ color:var(--cn-gold-hi); }
+html[data-theme="casino"] .hp-mt th{ font-family:var(--cn-serif); color:var(--cn-gold); }
+html[data-theme="casino"] .hp-mt td{ color:var(--cn-ivory); border-top-color:rgba(216,176,98,.18); }
+html[data-theme="casino"] .hp-mt tfoot td{ color:var(--cn-gold-hi); } html[data-theme="casino"] .hp-mt tfoot tr{ background:rgba(216,176,98,.16); }
+html[data-theme="casino"] .hp-mt .pos{ color:#a8e2b0; } html[data-theme="casino"] .hp-mt .neg{ color:#f3b2ab; }
+html[data-theme="casino"] .hp-mnote{ background:rgba(216,176,98,.12); border:1px solid rgba(216,176,98,.55); color:var(--cn-ivory); }
+html[data-theme="casino"] .hp-mmiss{ background:rgba(194,58,50,.18); border:1px solid rgba(194,58,50,.6); color:#f6d2cf; }

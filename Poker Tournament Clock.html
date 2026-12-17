@@ -615,6 +615,17 @@ body.tv-open .nav-dots{ display:none; }
 .ph-list{ display:flex; flex-wrap:wrap; gap:.35em; }
 .ph-list span{ background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.1); border-radius:999px; padding:.2em .7em; font-size:clamp(.8rem,1.2vw,.95rem); }
 .ph-list span::before{ content:''; display:inline-block; width:7px; height:7px; border-radius:50%; background:#3ddc84; margin-right:.45em; vertical-align:middle; }
+/* PREVIEW 14: the host pick — one row per seat tonight (filled dot = a phone with that name is linked, hollow = not) + a Host toggle */
+.ph-card.ph-card{ width:min(780px, 94vw); }                       /* PREVIEW 14: wider, so tonight's seats fit under the QR without scrolling */
+.ph-list.ph-seats{ margin-top:.9em; gap:.4em .5em; align-items:center; }
+.ph-list .ph-hostline{ flex:1 0 100%; font-size:clamp(.85rem,1.3vw,1rem); color:var(--gold-light); }
+.ph-list .ph-row{ display:inline-flex; align-items:center; gap:.3em; min-width:0; max-width:100%; }
+.ph-list .ph-row span.ph-nm{ min-width:0; max-width:11em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ph-list .ph-row span.ph-nm.off{ opacity:.62; }
+.ph-list .ph-row span.ph-nm.off::before{ background:transparent; box-shadow:inset 0 0 0 1.5px currentColor; }
+.ph-list .ph-host{ flex-shrink:0; font:inherit; font-size:clamp(.72rem,1.1vw,.85rem); font-weight:700; letter-spacing:.06em; padding:0 .8em; min-height:34px; border-radius:999px;
+  background:transparent; color:var(--gold-light); border:1px solid rgba(232,184,75,.55); cursor:pointer; }
+.ph-list .ph-host[aria-pressed="true"]{ background:var(--gold); color:#14110a; border-color:var(--gold); }
 @media (max-width:560px){ .ph-body{ flex-direction:column; align-items:center; } }
 .emoji-layer{ position:fixed; inset:0; pointer-events:none; z-index:9450; overflow:hidden; }
 /* PREVIEW: an emoji came before the first tap (the iPad cannot play a sound before it) */
@@ -1036,7 +1047,6 @@ html:not([data-theme="casino"]) [data-layer="casino"], html:not([data-theme="bro
         <span class="ph-room" id="phRoom">—</span>
         <span class="ph-url" id="phUrl"></span>
         <span class="ph-status" id="phStatus">Starting…</span>
-        <div class="ph-list" id="phList"></div>
         <label class="music-chk"><input type="checkbox" id="phAllowChips"> Players can change their own chips</label>
         <label class="music-chk"><input type="checkbox" id="phEmojiSounds"> Emoji sounds on this iPad (💀 FAAAH, 🤯 WHAT?!…) — the music pauses for them</label>
         <button class="set-btn" id="phSoundCheck" type="button" style="align-self:flex-start">Sound check</button>
@@ -1046,6 +1056,7 @@ html:not([data-theme="casino"]) [data-layer="casino"], html:not([data-theme="bro
         <pre class="ph-diag" id="phDiag" hidden></pre>
       </div>
     </div>
+    <div class="ph-list ph-seats" id="phList"></div>
     <div class="set-actions" style="margin-top:1em"><span class="rebuy-hint" style="margin:0">Phones reconnect by themselves · keep this iPad on the clock</span><button class="set-btn" id="phNewRoom">New room code</button></div>
   </div>
 </div>
@@ -2742,7 +2753,7 @@ function loadState(){
     if (fit(st.chips)) bank.chips = st.chips.map(v => clampInt(v, 0, 1e9, 0));
   }
   if (typeof st.music === 'string') musicState.url = st.music;
-  if (typeof st.musicPause === 'boolean' && (st.musicPauseUser || !IS_IOS)) musicState.pauseWithClock = st.musicPause;
+  if (typeof st.musicPause === 'boolean' && st.musicPauseUser) musicState.pauseWithClock = st.musicPause;   /* 17 Dec: a saved value counts only if the user set the box himself (default off everywhere) */
   musicState.pauseSetByUser = !!st.musicPauseUser;
   if (typeof st.musicOpen === 'boolean') musicState.open = st.musicOpen;
   if (typeof st.musicGlow === 'boolean') musicState.glow = st.musicGlow;
@@ -2801,10 +2812,7 @@ settingsOverlay.addEventListener('click', (e) => {
     return;
   }
   const del = e.target.closest('[data-del]');
-  if (del){
-    if (levels.length <= 1) return;                              /* always keep at least one level */
-    levels.splice(+del.dataset.del, 1); levelsChanged(true); return;
-  }
+  if (del){ delLevelRow(+del.dataset.del); return; }
   const step = e.target.closest('[data-buy-step]');   /* PREVIEW 9: + one buy-in (and a fresh stack) · − one back */
   if (step){ money.step(+step.dataset.seat, +step.dataset.buyStep); return; }
 });
@@ -2852,10 +2860,19 @@ settingsOverlay.addEventListener('change', (e) => {          /* tidy a field onc
   if (t.dataset.chipsIn != null) t.value = bank.chips[+t.dataset.chipsIn];
 });
 settingsOverlay.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT'){ e.preventDefault(); e.target.blur(); } });
-document.getElementById('addLevel').addEventListener('click', () => {
+/* PREVIEW 14: the bodies of ✕ (remove a level), ＋ Add level and Give everyone this as named functions, so the host's phone runs the same code */
+function delLevelRow(i){
+  if (levels.length <= 1) return false;                          /* always keep at least one level */
+  levels.splice(i, 1); levelsChanged(true); return true;
+}
+function addLevelRow(){
   const last = levels[levels.length - 1] || { bb: 1, mins: 30 };
   levels.push({ id: newLevelId(), sb: last.bb, bb: last.bb * 2, mins: last.mins });
   levelsChanged(true);
+}
+function giveEveryone(n){ bank.startStack = n; bank.chips = bank.chips.map(() => n); syncBankUI(); }
+document.getElementById('addLevel').addEventListener('click', () => {
+  addLevelRow();
   const rows = blindRows.querySelectorAll('tr'); if (rows.length) rows[rows.length - 1].scrollIntoView({ block: 'nearest' });
 });
 document.getElementById('applyAllMins').addEventListener('click', () => {
@@ -2866,10 +2883,10 @@ document.getElementById('applyStartStack').addEventListener('click', () => {
   const v = document.getElementById('setStartStack').value; if (v === '') return;
   const n = clampInt(v, 0, 1e9, 700);
   if (!confirm('Set every player to ' + fmtMoney(n) + ' chips?')) return;
-  bank.startStack = n; bank.chips = bank.chips.map(() => n); syncBankUI();
+  giveEveryone(n);
 });
 document.getElementById('setStartStack').addEventListener('change', (e) => {
-  if (e.target.value !== ''){ bank.startStack = clampInt(e.target.value, 0, 1e9, 700); saveState(); }
+  if (e.target.value !== ''){ bank.startStack = clampInt(e.target.value, 0, 1e9, 700); saveState(); if (typeof phones !== 'undefined') phones.push(); }   /* PREVIEW 14 (task B fix 4): the host phone's box follows at once */
 });
 document.getElementById('resetAll').addEventListener('click', () => {
   if (!confirm('Reset blinds, players, photos, chips and money (buy-ins, the deal) back to the defaults? Saved players stay.')) return;   /* PREVIEW 13: poker_pool_v1 is not touched */
@@ -2908,10 +2925,24 @@ const moneyUI = {
     this.update();
   },
   /* ICM place % boxes: one per player in the deal (1st, 2nd …) */
+  /* PREVIEW 14 (task C): the place % the boxes show for k places (also what the host phone gets) */
+  placeVals(k){ return (money.places && money.places.length === k) ? money.places : money.placeDefaults(k).map(String); },
   renderPlaces(k){
-    const pl = (money.places && money.places.length === k) ? money.places : money.placeDefaults(k).map(String);
-    const ord = j => (j + 1) + (['st', 'nd', 'rd'][j] || 'th');
-    this.el('mPlaces').innerHTML = pl.map((v, j) => '<label class="m-place">' + ord(j) + ' <input class="set-in" type="number" inputmode="decimal" min="0" max="100" step="any" data-place="' + j + '" value="' + escapeHtml(v) + '" aria-label="' + ord(j) + ' place %">%</label>').join('');
+    const pl = this.placeVals(k);
+    this.el('mPlaces').innerHTML = pl.map((v, j) => this.placeBox(j, v)).join('');
+  },
+  placeBox(j, v){ const ord = (j + 1) + (['st', 'nd', 'rd'][j] || 'th');
+    return '<label class="m-place">' + ord + ' <input class="set-in" type="number" inputmode="decimal" min="0" max="100" step="any" data-place="' + j + '" value="' + escapeHtml(v) + '" aria-label="' + ord + ' place %">%</label>'; },
+  /* PREVIEW 14 (task C fix 1): the place boxes follow the clock even while one of them has the cursor (the host's phone can change the
+     places or the players in the deal meanwhile): the box count follows the places count (boxes added / taken off at the END, so the
+     box with the cursor stays), and every box but the one with the cursor shows the clock's value; that one follows when it is left.
+     Without the cursor in a box: the boxes are drawn again, as before. So the next keystroke never writes old values back. */
+  syncPlaces(k){
+    const P = this.el('mPlaces'), a = document.activeElement;
+    if (!P.contains(a)){ if (P.querySelectorAll('[data-place]').length !== k) this.renderPlaces(k); }
+    else { while (P.children.length > k) P.lastElementChild.remove(); const pl = this.placeVals(k); for (let j = P.children.length; j < k; j++) P.insertAdjacentHTML('beforeend', this.placeBox(j, pl[j])); }
+    const pl = this.placeVals(k);
+    P.querySelectorAll('[data-place]').forEach((x, j) => { if (x !== document.activeElement && pl[j] != null && x.value !== String(pl[j])) x.value = pl[j]; });
   },
   update(){
     if (!this.pane() || !settingsOverlay.classList.contains('open')) return;   /* drawn only while ⚙️ is open (openSettings rebuilds it) */
@@ -2920,7 +2951,7 @@ const moneyUI = {
     if (bi !== document.activeElement) bi.value = money.buyIn;
     if (hb !== document.activeElement) hb.value = money.heldBack;
     this.pane().querySelectorAll('input[name="mMethod"]').forEach(r => { r.checked = r.value === money.method; });
-    const R = money.settle(money.input()), n = playerCount(), ok = !R.missing;
+    const V = this.view(), R = V.R, n = playerCount(), ok = V.ok;
     for (let i = 0; i < n; i++){
       const cb = this.pane().querySelector('[data-deal="' + i + '"]'); if (!cb) continue;
       cb.checked = !!money.inDeal[i];
@@ -2928,54 +2959,79 @@ const moneyUI = {
       const pi = this.pane().querySelector('[data-deal-pct="' + i + '"]');
       pi.closest('.m-pct').classList.toggle('m-off', !(money.method === 'own' && money.inDeal[i]));
       if (pi !== document.activeElement) pi.value = money.pct[i];
-      this.pane().querySelector('[data-mshare="' + i + '"]').textContent = ok && money.inDeal[i] && R.dealAmt > 0 ? 'AED ' + fmtMoney(R.deal[i]) : '';
+      this.pane().querySelector('[data-mshare="' + i + '"]').textContent = V.share[i];
       const pc = this.pane().querySelector('[data-play="' + i + '"]'); pc.checked = !!money.playOn[i];
       const pp = this.pane().querySelector('[data-play-pct="' + i + '"]');
       pp.closest('.m-pct').classList.toggle('m-off', !money.playOn[i]);
       if (pp !== document.activeElement) pp.value = money.playOnPct[i];
-      this.pane().querySelector('[data-mpshare="' + i + '"]').textContent = ok && money.playOn[i] && R.held > 0 ? 'AED ' + fmtMoney(R.play[i]) : '';
+      this.pane().querySelector('[data-mpshare="' + i + '"]').textContent = V.pshare[i];
     }
     /* ICM: the place boxes follow the number of players in the deal */
     const k = money.inDeal.filter(Boolean).length, icm = money.method === 'icm';
     this.el('mIcm').classList.toggle('m-off', !icm);
-    if (icm && this.el('mPlaces').querySelectorAll('[data-place]').length !== k && !this.el('mPlaces').contains(document.activeElement)) this.renderPlaces(k);
+    if (icm) this.syncPlaces(k);   /* PREVIEW 14 (task C fix 1): was: drawn again only when the count changed and no box had the cursor */
     this.el('mPlayBox').classList.toggle('m-off', !(money.heldBack > 0));
-    this.el('mDealLine').textContent = R.held > R.pot ? '' : R.held > 0 ? 'The deal splits AED ' + fmtMoney(R.dealAmt) + ' (pot AED ' + fmtMoney(R.pot) + ' − AED ' + fmtMoney(R.held) + ' played on for)' : 'The deal splits the whole pot, AED ' + fmtMoney(R.pot);
+    this.el('mDealLine').textContent = V.line;
     /* settle up: Paid · Gets · Win/loss; while something is missing, Gets and Win/loss stay empty and one line says what */
-    this.el('mSettle').innerHTML = bank.names.map((nm, i) => {
-      const w = ok ? R.win[i] : null;
-      const ot = money.other[i] ? ' <small class="m-oth">(' + money.countText(i) + ')</small>' : '';   /* Paid is always bank.buyins[i] */
-      return '<tr data-settle="' + i + '"><td>' + escapeHtml(nm) + '</td><td>' + fmtMoney(bank.buyins[i]) + ot + '</td><td>' + (ok ? fmtMoney(R.gets[i]) : '—') + '</td>' +
-        '<td class="' + (w > 0 ? 'pos' : w < 0 ? 'neg' : '') + '">' + (ok ? this.fmtWin(w) : '—') + '</td></tr>'; }).join('');
-    this.el('mSettleFoot').innerHTML = '<tr data-settle-total><td>Total</td><td>' + fmtMoney(R.pot) + '</td><td>' + (ok ? fmtMoney(R.totals.gets) : '—') + '</td><td>' + (ok ? this.fmtWin(R.totals.win) : '—') + '</td></tr>';
-    this.el('mMissing').textContent = R.missing || '';
-    this.el('mPriceNote').textContent = money.priceNote ? 'Buy-in changed during the game: what everyone paid is kept.' : '';
+    this.el('mSettle').innerHTML = V.settle.map((r, i) => {
+      const ot = r.oth ? ' <small class="m-oth">' + r.oth + '</small>' : '';   /* Paid is always bank.buyins[i] */
+      return '<tr data-settle="' + i + '"><td>' + escapeHtml(r.name) + '</td><td>' + r.paid + ot + '</td><td>' + r.gets + '</td>' +
+        '<td class="' + r.cls + '">' + r.net + '</td></tr>'; }).join('');
+    this.el('mSettleFoot').innerHTML = '<tr data-settle-total><td>Total</td><td>' + V.foot.paid + '</td><td>' + V.foot.gets + '</td><td>' + V.foot.net + '</td></tr>';
+    this.el('mMissing').textContent = V.missing;
+    this.el('mPriceNote').textContent = V.priceNote;
   },
-  changed(){ this.update(); saveState(); },
+  /* PREVIEW 14 (task C): every word and number the tab shows, worked out once from money.settle(money.input()): update() writes it
+     into the tab and the host phone gets the same (phones.hostBlock). Plain values only. */
+  view(){
+    const R = money.settle(money.input()), ok = !R.missing;
+    return { R, ok,
+      share: bank.names.map((nm, i) => ok && money.inDeal[i] && R.dealAmt > 0 ? 'AED ' + fmtMoney(R.deal[i]) : ''),
+      pshare: bank.names.map((nm, i) => ok && money.playOn[i] && R.held > 0 ? 'AED ' + fmtMoney(R.play[i]) : ''),
+      line: R.held > R.pot ? '' : R.held > 0 ? 'The deal splits AED ' + fmtMoney(R.dealAmt) + ' (pot AED ' + fmtMoney(R.pot) + ' − AED ' + fmtMoney(R.held) + ' played on for)' : 'The deal splits the whole pot, AED ' + fmtMoney(R.pot),
+      settle: bank.names.map((nm, i) => { const w = ok ? R.win[i] : null;
+        return { name: nm, paid: fmtMoney(bank.buyins[i]), oth: money.other[i] ? '(' + money.countText(i) + ')' : '', gets: ok ? fmtMoney(R.gets[i]) : '—', net: ok ? this.fmtWin(w) : '—', cls: w > 0 ? 'pos' : w < 0 ? 'neg' : '' }; }),
+      foot: { paid: fmtMoney(R.pot), gets: ok ? fmtMoney(R.totals.gets) : '—', net: ok ? this.fmtWin(R.totals.win) : '—' },
+      missing: R.missing || '',
+      priceNote: money.priceNote ? 'Buy-in changed during the game: what everyone paid is kept.' : '' };
+  },
+  changed(){ this.update(); saveState(); if (typeof phones !== 'undefined') phones.push(); },   /* PREVIEW 14 (task C): the host phone's Money tab follows at once */
+  /* PREVIEW 14 (task C): the bodies of the tab's handlers as named functions, so the host's phone runs the same code */
+  setHeld(v){ money.heldBack = v === '' ? 0 : clampInt(v, 0, 1e9, 0); this.changed(); },
+  setPct(i, v){ money.pct[i] = v; this.changed(); },
+  setPlayPct(i, v){ money.playOnPct[i] = v; this.changed(); },
+  setPlaces(list){ money.places = list; this.changed(); },
+  tickDeal(i, on){ money.inDeal[i] = on;   /* ICM place %: kept while the number of places is the same, else the defaults */
+    if (money.places && money.places.length !== money.inDeal.filter(Boolean).length) money.places = null;
+    this.changed(); },   /* ICM places follow the new count */
+  tickPlay(i, on){ money.playOn[i] = on;
+    if (!on) money.playOnPct[i] = '';
+    else if (money.playOn.filter(Boolean).length === 1 && money.playOnPct[i] === '') money.playOnPct[i] = '100';   /* one winner = 100 % */
+    this.changed(); },
+  setMethod(m){ money.method = m; this.changed(); },
+  buyInDone(v){ if (v !== '' && +v > 0) money.setBuyIn(v); },
+  clearDeal(){ money.clearDeal(); this.render(); saveState(); if (typeof phones !== 'undefined') phones.push(); },
   init(){
     const pane = this.pane();
     pane.addEventListener('input', (e) => {
       const t = e.target, d = t.dataset;
       if (t.id === 'mBuyIn') return;   /* the buy-in applies on change (Enter / leaving the box), never mid-typing */
-      if (t.id === 'mHeld'){ money.heldBack = t.value === '' ? 0 : clampInt(t.value, 0, 1e9, 0); this.changed(); return; }
-      if (d.dealPct != null){ money.pct[+d.dealPct] = t.value; this.changed(); return; }
-      if (d.playPct != null){ money.playOnPct[+d.playPct] = t.value; this.changed(); return; }
-      if (d.place != null){ money.places = [...this.el('mPlaces').querySelectorAll('[data-place]')].map(x => x.value); this.changed(); return; }
+      if (t.id === 'mHeld'){ this.setHeld(t.value); return; }
+      if (d.dealPct != null){ this.setPct(+d.dealPct, t.value); return; }
+      if (d.playPct != null){ this.setPlayPct(+d.playPct, t.value); return; }
+      if (d.place != null){ this.setPlaces([...this.el('mPlaces').querySelectorAll('[data-place]')].map(x => x.value)); return; }
     });
     pane.addEventListener('change', (e) => {
       const t = e.target, d = t.dataset;
-      if (t.id === 'mBuyIn'){ if (t.value !== '' && +t.value > 0) money.setBuyIn(t.value); t.value = money.buyIn; return; }
+      if (t.id === 'mBuyIn'){ this.buyInDone(t.value); t.value = money.buyIn; return; }
       if (t.id === 'mHeld'){ t.value = money.heldBack; return; }   /* tidy once you leave it */
-      if (d.deal != null){ money.inDeal[+d.deal] = t.checked;   /* ICM place %: kept while the number of places is the same, else the defaults */
-        if (money.places && money.places.length !== money.inDeal.filter(Boolean).length) money.places = null;
-        this.changed(); return; }   /* ICM places follow the new count */
-      if (d.play != null){ const i = +d.play; money.playOn[i] = t.checked;
-        if (!t.checked) money.playOnPct[i] = '';
-        else if (money.playOn.filter(Boolean).length === 1 && money.playOnPct[i] === '') money.playOnPct[i] = '100';   /* one winner = 100 % */
-        this.changed(); return; }
-      if (t.name === 'mMethod' && t.checked){ money.method = t.value; this.changed(); return; }
+      if (d.deal != null){ this.tickDeal(+d.deal, t.checked); return; }
+      if (d.play != null){ this.tickPlay(+d.play, t.checked); return; }
+      if (t.name === 'mMethod' && t.checked){ this.setMethod(t.value); return; }
     });
-    this.el('mClear').addEventListener('click', () => { money.clearDeal(); this.render(); saveState(); });
+    this.el('mClear').addEventListener('click', () => this.clearDeal());
+    /* PREVIEW 14 (task C fix 1): a place box left (typed in or not) shows the clock's value */
+    this.el('mPlaces').addEventListener('focusout', () => setTimeout(() => this.update(), 0));
   }
 };
 moneyUI.init();
@@ -3104,7 +3160,7 @@ class SoundFx {
    ============================================================ */
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 /* pausing Spotify on an iPad lets iPadOS freeze it, so "pause music with the clock" is off there unless switched on */
-const musicState = { url: '', pauseWithClock: !IS_IOS, pauseSetByUser: false, open: true, glow: true, view: 'card' };
+const musicState = { url: '', pauseWithClock: false, pauseSetByUser: false, open: true, glow: true, view: 'card' };
 function parseSpotify(input){
   const s = String(input || '').trim();
   let m = s.match(/open\.spotify\.com\/(?:intl-[a-z]{2}(?:-[a-z]{2})?\/)?(?:embed\/)?(playlist|album|track|artist|show|episode)\/([A-Za-z0-9]{10,})/i);
@@ -3352,8 +3408,8 @@ const spotify = {
     /* PREVIEW (fix 2): for 3 s after OUR "play" brought the music back, a poll may say playing but never paused (Spotify lags) */
     const backG = typeof musicDip !== 'undefined' && t0 - musicDip.backAt.pause < 3000 && !!(this.now && this.now.playing);
     /* a poll that overlaps our own music dip must not overrule it (Spotify reports OUR pause / OUR turned-down volume) */
-    const dipP = typeof musicDip !== 'undefined' && musicDip.ours('pause', t0), dipV = typeof musicDip !== 'undefined' && musicDip.ours('volume', t0);
-    if (r.status === 200 && r.data && r.data.device) this.device = { id: r.data.device.id, type: r.data.device.type, volume: typeof musicDip !== 'undefined' && musicDip.owedVol != null ? musicDip.owedVol : dipV ? musicDip.restoreVol : r.data.device.volume_percent, canVolume: !!r.data.device.supports_volume };
+    const dipP = typeof musicDip !== 'undefined' && musicDip.ours('pause', t0), dipV = typeof musicDip !== 'undefined' && (musicDip.ours('volume', t0) || musicDip.volStale(r.data && r.data.device && r.data.device.volume_percent, t0));   /* 17 Dec: + a read right after OUR restore (Spotify lags) */
+    if (r.status === 200 && r.data && r.data.device) this.device = { id: r.data.device.id, type: r.data.device.type, volume: typeof musicDip !== 'undefined' && musicDip.owedVol != null && !musicDip.volUser(r.data.device.volume_percent) ? musicDip.owedVol : dipV ? musicDip.restoreVol : r.data.device.volume_percent, canVolume: !!r.data.device.supports_volume };
     else if (r.status === 204) this.device = null;
     this.busy = false;
     if (r.status === 200 && r.data && r.data.item){
@@ -3562,6 +3618,7 @@ const musicDip = {
   PAUSE_WAIT: 1500, PAUSE_TO: 3000, FRESH: 500, START_TO: 1500, END_SLACK: 1500, TAIL: 150, CONFIRM: 1000, RETRYP: 500, CALL_TO: 8000, PLAYS_MAX: 9,
   state: 'idle', kind: null, maybe: false, late: false, believed: null, pauseP: null, pauseRes: null, acceptedAt: 0, openedAt: 0, capAt: 0, pauseSentAt: 0, pausedPos: null, blockedWin: false,
   byIpad: false, ipadDev: null, notIpad: new Set(), strikes: new Map(), IPAD_CHECK: 2500, CHECK_LATE: 1500, RETRY_ABORT: 200,   /* 4 Dec: the iPad stops the music itself (no pause request), see the comment above */
+  VOL_STALE: 15000, VOL_RETRY: 3000, lowVol: null, volFixT: null, lowerN: 0, volGaveUp: false,   /* 17 Dec: the volume rule, see volStale / volFix */
   waiting: [], sounding: new Set(), restoreVol: null, owedVol: null, backAt: { pause: 0, volume: 0 }, pauseOkAt: 0, netP: null, netBackAt: 0,
   tailT: null, capT: null, restT: null, win: null, lastWin: null, lastResume: null, lastBeep: null, seq: 0,
   live(){ const sp = spotify; return sp.connected() && sp.now && sp.now.playing && !sp.now.gone; },
@@ -3627,8 +3684,12 @@ const musicDip = {
     if (v === 'none' || v === 'paused'){ this.kind = 'none'; w.how = v === 'none' ? 'no pause (Spotify not connected)' : 'no pause (Spotify not playing)'; this.openNow(); return; }
     const d = sp.device;
     if (v === 'playing' && d && d.canVolume && d.volume != null){   /* speaker / computer: turn it down instead */
-      const vol = this.owedVol != null ? this.owedVol : d.volume, r = await this.call(sp.api('PUT', '/me/player/volume?volume_percent=' + Math.round(Math.min(vol, 100) * 0.25)));
+      const vol = this.owedVol != null ? this.owedVol : d.volume, was = this.owedVol, low = Math.round(Math.min(vol, 100) * 0.25);
+      this.owedVol = vol; this.lowVol = low; this.lowerN++; this.volGaveUp = false;   /* 17 Dec: from the moment the lower is sent, a restore to vol is owed (until restore() / volFix() is answered 2xx); lowerN: see volFix */
+      const r = await this.call(sp.api('PUT', '/me/player/volume?volume_percent=' + low));
       if (r.status >= 200 && r.status < 300){ this.kind = 'volume'; this.restoreVol = vol; this.acceptedAt = Date.now(); w.how = 'music turned down'; this.openNow(); return; }
+      if (r.status === 0 || r.status >= 500) this.restoreVol = vol;   /* no clean answer: the lower may have landed; the restore stays owed (volFix after this window) */
+      else this.owedVol = was;                                         /* refused (4xx / 429): nothing changed at Spotify */
     }
     /* 4 Dec: on an iPad / iPhone whose own Spotify plays, NO pause request: the sound in 'playback' makes iPadOS stop Spotify
        itself, and Spotify stays listed (Igor's iPad: music back 13 of 13 by a plain play). maybe = a 403 on that play is "already playing" */
@@ -3750,6 +3811,7 @@ const musicDip = {
     if (w && w.blocked) emojiSfx.hint('The level beep may have stopped the music: press play in the Spotify app' + (w.blocked === 'Spotify login lost' ? ' · Spotify login lost: ⚙️ → Music → Reconnect' : ''), 'music');
     if (this.unsure){ this.unsure = false; emojiSfx.hint('The music may be paused: press play in the Spotify app', 'music'); }
     this.lastWin = w; this.setSession('ambient');                        /* nothing sounds now */
+    if (this.owedVol != null) this.volFix(0);                            /* 17 Dec: a restore is still owed (failed restore, or a lower with no clean answer) */
     if (this.kind === 'pause' || this.kind === 'volume'){
       this.state = 'rest'; const t = Math.max(0, (this.lastResume && this.lastResume.okAt ? this.lastResume.okAt : Date.now()) + this.MUSIC_MIN - Date.now());
       clearTimeout(this.restT); this.restT = setTimeout(() => { this.state = 'idle'; this.kind = null; this.pump(); }, t);
@@ -3826,6 +3888,37 @@ const musicDip = {
     if (ok){ if (d) d.volume = this.restoreVol; this.owedVol = null; this.backAt.volume = Date.now(); R.okAt = Date.now(); R.text = 'volume back ' + r.status; }
     else { this.owedVol = this.restoreVol; R.text = 'volume not restored (' + r.status + '), owed ' + this.restoreVol; }   /* still owed: the next dip restores THIS, not the lowered level */
     return ok; },
+  /* 17 Dec 2026, Igor's rule: the clock never leaves Spotify quieter than it found it.
+     volStale: a state read is not taken as the user's level when it is at or below the level the clock turned it down to and
+     started within VOL_STALE (15 s) after OUR restore: Spotify can still report the lowered volume then, and the next dip would
+     lower from it and "restore" to it (stub: 80, 20, 5, 1, 0). A read above that level always counts (the user's own change,
+     even with sounds every few seconds); after 15 s a lower read counts too (turned down by hand). */
+  volStale(read, t0){ const b = this.backAt.volume; if (!b || this.restoreVol == null) return false;
+    return typeof read === 'number' && this.lowVol != null && read <= this.lowVol && t0 - b < this.VOL_STALE; },
+  /* volFix: an owed restore is sent again by itself VOL_RETRY (3 s) later, up to 4 tries, not only at the next sound.
+     While a dip runs it waits (that dip lowers from the owed level and restores it). Its answer pays the debt only if no
+     new lower was sent while it was on its way (lowerN): a new lower makes a new debt, even to the same level. */
+  volFix(n){ clearTimeout(this.volFixT); if (this.owedVol == null) return; if (n > 3){ this.volGaveUp = true; return; }
+    this.volFixT = setTimeout(async () => { if (this.owedVol == null) return;
+      if (this.state !== 'idle' && this.state !== 'rest'){ this.volFix(n); return; }
+      const v = this.owedVol, n0 = this.lowerN, r = await this.call(spotify.api('PUT', '/me/player/volume?volume_percent=' + v));
+      if (r.status >= 200 && r.status < 300){ if (this.lowerN === n0){ if (this.owedVol === v) this.owedVol = null; this.restoreVol = v; this.backAt.volume = Date.now(); if (spotify.device) spotify.device.volume = v; } }
+      else this.volFix(n + 1); }, this.VOL_RETRY); },
+  /* volUser: once every retry failed, a read ABOVE the level the clock turned it down to is the user's own level (or the
+     lower never landed): the debt is dropped. At or below it the debt stays (Spotify may still sit at our lowered level). */
+  volUser(read){ if (!this.volGaveUp || typeof read !== 'number' || this.lowVol == null || read <= this.lowVol) return false;
+    this.owedVol = null; this.volGaveUp = false; return true; },
+  /* a reload / tab close with a restore owed (or right after one): the restore goes out as the page leaves (keepalive), and
+     this tab's sessionStorage keeps the level for 60 s, so the reloaded page owes it too and does not take a stale read */
+  volSave(){ const owed = this.owedVol != null, recent = this.restoreVol != null && this.backAt.volume && Date.now() - this.backAt.volume < this.VOL_STALE;
+    if (!owed && !recent) return;
+    const s = { vol: owed ? this.owedVol : this.restoreVol, owed, low: this.lowVol, back: this.backAt.volume, at: Date.now() };
+    try { sessionStorage.setItem('poker_voldip_v1', JSON.stringify(s)); } catch (e) {}
+    const a = spotify.auth; if (owed && a && a.access && Date.now() < a.exp){ try { fetch('https://api.spotify.com/v1/me/player/volume?volume_percent=' + s.vol, { method: 'PUT', keepalive: true, headers: { Authorization: 'Bearer ' + a.access } }).catch(() => {}); } catch (e) {} } },
+  volLoad(){ let s = null; try { s = JSON.parse(sessionStorage.getItem('poker_voldip_v1') || 'null'); sessionStorage.removeItem('poker_voldip_v1'); } catch (e) {}
+    if (!s || typeof s.vol !== 'number' || !(Date.now() - s.at < 60000)) return;
+    this.restoreVol = s.vol; this.lowVol = typeof s.low === 'number' ? s.low : null;
+    if (s.owed){ this.owedVol = s.vol; this.backAt.volume = s.at; this.volFix(0); } else this.backAt.volume = s.back || 0; },
   /* the Status block's "Music pause:" line */
   describe(){ const s = this.state, k = this.kind, n = this.sounding.size, q = this.waiting.length;
     if (s === 'idle') return 'idle' + (q ? ', ' + q + ' waiting' : '');
@@ -3833,6 +3926,8 @@ const musicDip = {
     return { deciding: 'asking Spotify', open: what, closing: what + ', 10-s limit reached', resuming: 'bringing the music back', rest: 'music back (2 s before the next pause)' }[s]
       + ', ' + n + ' sounding, ' + q + ' waiting'; }
 };
+window.addEventListener('pagehide', () => musicDip.volSave());   /* 17 Dec: see volSave */
+musicDip.volLoad();
 async function levelAlert(){
   if (sound.muted) return;
   { const cs = presentation.slides[presentation.current]; if (cs && cs.classList.contains('winner')) return; }   /* PREVIEW: no beep on the Winner page */
@@ -3981,11 +4076,13 @@ const headsUp = {
     document.body.classList.add('hu-open');
     this.tick(); clearInterval(this.t); this.t = setInterval(() => this.tick(), 250);
     this.sync(); if (typeof spotify !== 'undefined') spotify.render();
+    if (typeof phones !== 'undefined') phones.push();   /* PREVIEW 14: the host phone shows 🏆 Winner at once */
   },
   close(){
     if (!this.isOpen()) return;
     document.body.classList.remove('hu-open'); clearInterval(this.t); this.t = null;
     this.sync(); if (typeof spotify !== 'undefined') spotify.render();
+    if (typeof phones !== 'undefined') phones.push();   /* PREVIEW 14: the host phone drops 🏆 Winner at once */
   },
   /* after every slide change: on a screen with no level (cover / Heads up / winner) the overlay is dropped
      (a last level that runs out under it lands on the real Heads up slide = the same page); arriving at the
@@ -4083,6 +4180,7 @@ function safeIce(list){
 }
 const PEER_CONFIG = { iceServers: safeIce(ICE_SERVERS), sdpSemantics: 'unified-plan' };
 const PH_KEY = 'poker_phones_v1';
+const HOST_KEY = 'poker_host_v1';   /* PREVIEW 14: { v:1, name } = the host's seat name (never inside PH_KEY: the live clock rewrites that key) */
 /* emoji → meme sound (sounds/*.m4a; sources in sounds/CREDITS.txt) — 20 emojis, 5 rows of 4 on the phones */
 const EMOJI_SOUNDS = { '😂': 'oh-my-god', '🔥': 'wow', '🤡': 'bruh', '💀': 'fah', '🤯': 'what', '📖': 'cool-story-bro',
   '👏': 'very-nice', '😭': 'emotional-damage', '💰': 'show-me-the-money', '💵': 'pay-that-man', '❓': 'what-happened', '💣': 'boomshakalaka',
@@ -4215,21 +4313,57 @@ const EMOJIS = ['😂', '🔥', '🤡', '💀', '🤯', '📖', '👏', '😭', 
 function loadScript(src){ return new Promise((ok, bad) => { if (document.querySelector('script[src="' + src + '"]')){ ok(); return; }
   const s = document.createElement('script'); s.src = src; s.async = true; s.dataset.phones = ''; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }); }
 const phones = {
-  peer: null, conns: new Map(), room: '', enabled: false, allowChips: true, retryT: null, pushT: null, beatT: null, diagT: null, status: '', lastEmoji: new Map(),
+  peer: null, conns: new Map(), room: '', enabled: false, allowChips: true, host: null, retryT: null, pushT: null, beatT: null, diagT: null, status: '', lastEmoji: new Map(),
   el(id){ return document.getElementById(id); },
   load(){ let st = null; try { st = JSON.parse(localStorage.getItem(PH_KEY) || 'null'); } catch (e) {}
     this.room = (st && st.room) || this.newCode(); this.enabled = !!(st && st.enabled); this.allowChips = st && typeof st.allowChips === 'boolean' ? st.allowChips : true;
     emojiSfx.on = st && typeof st.emojiSounds === 'boolean' ? st.emojiSounds : true; },
+  /* PREVIEW 14: the host = a seat name; bad JSON or no name = no host. A name not in tonight's seats counts as no host (hostNow),
+     but it is kept, so the role comes back if that name returns */
+  loadHost(){ let s = null; try { s = JSON.parse(localStorage.getItem(HOST_KEY) || 'null'); } catch (e) {}
+    this.host = s && typeof s.name === 'string' && s.name ? s.name : null; this.hostAt = this.host ? this.nameIndex(this.host) : -1; this.hostN = playerCount(); },
+  saveHost(){ try { localStorage.setItem(HOST_KEY, JSON.stringify({ v: 1, name: this.host })); } catch (e) {} },
+  hostNow(){ return this.host && this.nameIndex(this.host) >= 0 ? this.host : null; },
+  isHostLink(x){ const h = this.hostNow(); return !!(h && x && x.name === h); },
+  setHost(name){ this.host = name || null; this.hostPast = new Set(); this.saveHost(); this.hostAt = this.host ? this.nameIndex(this.host) : -1; this.hostN = playerCount(); this.renderList(); this.push(true); },   /* the host phone's button follows at once */
+  /* PREVIEW 14 (task B, fix 1): the host follows a rename of the host's SEAT. While anything is typed, the role is only ANCHORED:
+     the seat holding the host's name is remembered (hostAt; if the name shows up in another seat, e.g. two names swapped, the anchor
+     moves with the NAME). The stored name moves only when a rename is FINISHED (commit: a name field left, or the host phone's rename
+     op), only while the host's name is in no seat any more, and only to a name that no other seat has and that no linked phone holds
+     (a non-host phone must never become host by a rename). Otherwise the old name is kept: the role stays with the person. */
+  hostAt: -1, hostN: 0,
+  followHost(commit){
+    const h = this.host; if (!h) return false;
+    const n = playerCount(), k = this.hostAt;
+    if (k >= 0 && this.hostN === n && bank.names[k] === h) return false;            /* still in its seat */
+    const i = this.nameIndex(h);
+    if (i >= 0){ this.hostAt = i; this.hostN = n; return false; }                    /* the name is in a seat: anchor there */
+    if (!(k >= 0) || k >= n || this.hostN !== n){ this.hostAt = -1; return false; }
+    if (!commit) return false;                                                       /* typing: nothing moves */
+    const nm = bank.names[k];
+    if (typeof nm !== 'string' || !nm.trim() || bank.names.some((x, j) => j !== k && x === nm)) return false;   /* empty, or another seat has it */
+    /* fix 2: a linked phone that holds (or held until its "Who are you?") that name blocks, unless the name is one this host already had
+       (a typo put back: the host's own phone must not block its way home) */
+    const past = this.hostPast || (this.hostPast = new Set());
+    let held = false; if (!past.has(nm)) this.conns.forEach(x => { if ((x.name || x.was) === nm && x.c && x.c.open) held = true; }); if (held) return false;
+    past.add(h); this.host = nm; this.saveHost(); return true;
+  },
   save(){ try { localStorage.setItem(PH_KEY, JSON.stringify({ room: this.room, enabled: this.enabled, allowChips: this.allowChips, emojiSounds: emojiSfx.on })); } catch (e) {} },
   newCode(){ const a = 'abcdefghjkmnpqrstuvwxyz23456789'; let c = ''; const r = crypto.getRandomValues(new Uint8Array(6)); r.forEach(x => c += a[x % a.length]); return c; },
   hostId(){ return 'pokerclock-' + this.room; },
   joinUrl(){ return location.origin + location.pathname.replace(/[^/]*$/, '') + 'join.html?room=' + this.room; },
   init(){
-    this.load();
+    this.load(); this.loadHost();
     this.el('phonesBtn').addEventListener('click', () => this.open());
     this.el('phClose').addEventListener('click', () => this.close());
     this.el('phonesPanel').addEventListener('click', (e) => { if (e.target === this.el('phonesPanel')) this.close(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.isOpen()){ this.close(); e.stopImmediatePropagation(); } });
+    /* PREVIEW 14: Host next to a seat: makes that name the host (the old host loses it); on the host it clears the host */
+    /* PREVIEW 14 (task B, fix 1): a name field left (cover seat, Settings row, player card) = that rename is finished: the host may follow */
+    document.addEventListener('focusout', (e) => { const t = e.target; if (!t || !t.matches || !(t.matches('[data-name]') || t.id === 'pcName')) return;
+      setTimeout(() => { if (this.followHost(true)) this.push(); }, 0); });
+    this.el('phList').addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-host-seat]'); if (!b) return;
+      const n = bank.names[+b.dataset.hostSeat]; if (n == null) return; this.setHost(this.hostNow() === n ? null : n); });
     const ac = this.el('phAllowChips'); ac.checked = this.allowChips;
     ac.addEventListener('change', () => { this.allowChips = ac.checked; this.save(); this.push(); });
     const es = this.el('phEmojiSounds'); es.checked = emojiSfx.on;
@@ -4253,6 +4387,11 @@ const phones = {
     /* page closing / reloading: hand the room back at once, so the reloaded iPad can take it again straight away */
     window.addEventListener('pagehide', () => { try { if (this.peer) this.peer.destroy(); } catch (e) {} });
     if (this.enabled) this.start();
+    /* PREVIEW 14: the host phone's "Tap the iPad screen once" line follows the first tap at once. A passive listener of its own
+       (never cancels the event, never touches the sound code): after a tap it reads sound.unlocked a few times and pushes on a change */
+    this.sndSeen = typeof sound !== 'undefined' && !!sound.unlocked;
+    const sndLook = () => { const u = typeof sound !== 'undefined' && !!sound.unlocked; if (u !== this.sndSeen){ this.sndSeen = u; this.push(); } };
+    ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => { if (this.sndSeen) return; [300, 1000, 2500].forEach(ms => setTimeout(sndLook, ms)); }, { passive: true }));
   },
   isOpen(){ return this.el('phonesPanel').classList.contains('open'); },
   async open(){ const o = this.el('phonesPanel'); o.classList.add('open'); o.setAttribute('aria-hidden', 'false');
@@ -4286,9 +4425,14 @@ const phones = {
     const b = this.el('phonesBtn'); let dot = b.querySelector('.dot'); const live = cls === 'ok' && this.players().length > 0;
     if (live && !dot){ dot = document.createElement('span'); dot.className = 'dot'; b.appendChild(dot); } else if (!live && dot) dot.remove(); },
   players(){ const seen = new Set(); const out = []; this.conns.forEach(c => { if (c.name && c.c.open && !seen.has(c.name)){ seen.add(c.name); out.push(c.name); } }); return out; },
-  renderList(){ const L = this.el('phList'); if (!L) return; const names = this.players();
-    L.innerHTML = names.map(n => '<span>' + escapeHtml(n) + '</span>').join('') || '<span style="opacity:.6">No phones yet</span>';
+  renderList(){ const names = this.players(); this.renderSeats();
     if (this.onServer()) this.setStatus('✓ Live · ' + names.length + ' phone' + (names.length === 1 ? '' : 's') + ' connected', 'ok'); },
+  /* PREVIEW 14: one row per seat tonight (connected mark + Host toggle) and the host line; the DOM is written only when it changes */
+  renderSeats(){ const L = this.el('phList'); if (!L) return; const on = new Set(this.players()), h = this.hostNow();
+    const line = h ? 'Host: ' + h + (on.has(h) ? '' : ' (not connected)') : 'No host: tap Host next to a player';
+    const html = '<div class="ph-hostline" id="phHostLine">' + escapeHtml(line) + '</div>' + bank.names.map((n, i) => '<div class="ph-row"><span class="ph-nm' + (on.has(n) ? '' : ' off')
+      + '" title="' + (on.has(n) ? 'Phone connected' : 'No phone') + '">' + escapeHtml(n) + '</span><button type="button" class="ph-host" data-host-seat="' + i + '" aria-pressed="' + (n === h) + '" aria-label="Host: ' + escapeHtml(n) + '">Host</button></div>').join('');
+    if (L._k !== html || L.innerHTML === ''){ L.innerHTML = html; L._k = html; } },
   ensure(){ if (!this.peer || this.peer.destroyed) this.start(); else if (this.peer.disconnected) this.rejoin(this.peer, 0); },   /* PREVIEW 12: every sign-in again goes through rejoin (watchBack) */
   restart(){ try { if (this.peer) this.peer.destroy(); } catch (e) {} this.peer = null; this.conns.clear(); this.start(); },
   async start(){
@@ -4330,7 +4474,7 @@ const phones = {
   attach(c){
     /* register at once — on iPhone/iPad Safari a phone's first message can arrive before 'open' fires */
     this.conns.set(c.connectionId, { c, name: null });
-    const hi = () => this.send(c, this.snapshot());
+    const hi = () => this.send(c, this.snapshotFor(c));
     if (c.open) hi(); else c.on('open', hi);
     c.on('data', (d) => this.onData(c, d));
     const gone = () => { this.conns.delete(c.connectionId); this.renderList(); this.setStatus(this.status, this.onServer() ? 'ok' : 'bad'); };
@@ -4347,17 +4491,18 @@ const phones = {
     if (!me){ me = { c, name: null }; this.conns.set(c.connectionId, me); }
     /* every phone message carries its name, so a lost "hello" can never leave a phone nameless */
     const claimed = typeof d.name === 'string' && this.nameIndex(d.name) >= 0 ? d.name : null;
-    if (d.t === 'hello'){ me.name = claimed; this.send(c, this.snapshot()); this.renderList(); return; }
-    if (claimed && !me.name){ me.name = claimed; this.renderList(); }   /* fills a missing name; switching player only via hello */
+    if (d.t === 'hello'){ me.was = claimed ? null : me.name || me.was || null; me.name = claimed; this.send(c, this.snapshotFor(c)); this.renderList(); return; }   /* task B fix 2: a phone back at "Who are you?" remembers the name it had (was) */
     const ack = (ok, why) => { if (d.id) this.send(c, { t: 'ack', id: d.id, ok, why: why || '' }); };
+    if (d.t === 'host'){ this.hostOp(c, me, d, ack); return; }   /* PREVIEW 14: BEFORE the name fill below: a link must already carry the host's name (hello / an earlier message) */
+    if (claimed && !me.name){ me.name = claimed; this.renderList(); }   /* fills a missing name; switching player only via hello */
     if (d.t === 'ping'){ this.send(c, { t: 'pong' }); return; }
     if (d.t === 'photos'){ this.send(c, { t: 'photos', rev: this.photoRev(), photos: bank.photos.slice() }); return; }
     if (d.t === 'chips'){
       const i = this.nameIndex(me.name);
-      if (!this.allowChips){ ack(false, 'Chip changes are switched off'); this.send(c, this.snapshot()); return; }
-      if (i < 0 || d.name !== me.name){ ack(false, 'Pick your name first'); this.send(c, this.snapshot()); return; }
+      if (!this.allowChips){ ack(false, 'Chip changes are switched off'); this.send(c, this.snapshotFor(c)); return; }
+      if (i < 0 || d.name !== me.name){ ack(false, 'Pick your name first'); this.send(c, this.snapshotFor(c)); return; }
       const v = clampInt(d.value, 0, 1e9, bank.chips[i]); const before = bank.chips[i];
-      if (v === before){ ack(true); this.send(c, this.snapshot()); return; }
+      if (v === before){ ack(true); this.send(c, this.snapshotFor(c)); return; }
       bank.chips[i] = v; syncBankUI(); ack(true);
       this.toast('<b>' + escapeHtml(me.name) + '</b> → ' + (v ? fmtMoney(v) + ' chips' : 'OUT'), () => { const k = this.nameIndex(me.name); if (k >= 0){ bank.chips[k] = before; syncBankUI(); } });
       return;
@@ -4370,6 +4515,36 @@ const phones = {
       ack(true); this.showEmoji(d.e, me.name, () => this.send(c, { t: 'skipped', id: d.id || '', e: d.e })); this.broadcast({ t: 'emoji', e: d.e, name: me.name });   /* PREVIEW: a skipped sound is told to that phone */
     }
   },
+  /* PREVIEW 14: a host action from a phone. Runs only when the link's claimed name AND the message's name are the host's;
+     one row of HOST_OPS per action (it checks its args, calls the clock's own code, answers true or a short refusal) */
+  hostOp(c, me, d, ack){
+    const h = this.hostNow();
+    if (!h || me.name !== h || d.name !== h){ ack(false, 'Only the host can do that'); return; }
+    const fn = typeof d.op === 'string' && Object.prototype.hasOwnProperty.call(HOST_OPS, d.op) ? HOST_OPS[d.op] : null;
+    if (!fn){ ack(false, 'Unknown host action'); return; }
+    let r; try { r = fn(d.args && typeof d.args === 'object' ? d.args : {}); } catch (e) { r = 'Not possible'; }
+    Promise.resolve(r).then(v => { if (v === true){ ack(true); this.push(); }
+        else if (v && typeof v === 'object' && v.ok === true){ if (d.id) this.send(c, { t: 'ack', id: d.id, ok: true, why: '', v: v.v }); this.push(); }   /* task B fix 5: the value the clock kept */
+        else { ack(false, typeof v === 'string' ? v : 'Not possible'); this.send(c, this.snapshotFor(c)); } },
+      () => { ack(false, 'Not possible'); });
+  },
+  /* PREVIEW 14: what only the host phone gets (never photos) */
+  hostBlock(){ const now = currentLevelId();
+    return { v: 1, allowChips: this.allowChips, startStack: bank.startStack, counts: money.counts.slice(), buyIn: money.buyIn,
+    hu: headsUp.isOpen() || headsUp.onSlide(), soundsReady: typeof sound !== 'undefined' && !!sound.unlocked,
+    /* task B: the blind table (nowLevel = the level the iPad's table marks NOW, or -1), breaks, the look and effects */
+    levels: levels.map(l => ({ id: l.id, sb: l.sb, bb: l.bb, mins: l.mins })), nowLevel: now ? levels.findIndex(l => l.id === now) : -1,
+    breaks: { every: breaks.every, mins: breaks.mins }, theme: this.theme(), fx: (() => { try { return themes.fx; } catch (e) { return 'full'; } })(),
+    money: this.hostMoney() }; },
+  /* PREVIEW 14 (task C): the Money tab for the host phone: the inputs as the tab holds them, and every word and number the tab shows
+     (moneyUI.view(): the same function that writes the iPad's tab). The notice is the line the iPad shows (written by syncBankUI) */
+  hostMoney(){ const V = moneyUI.view(), k = money.inDeal.filter(Boolean).length, nt = document.querySelector('#moneyPane [data-money-notice]');
+    return { buyIn: money.buyIn, pot: fmtMoney(potTotal()), method: money.method, inDeal: money.inDeal.map(Boolean), pct: money.pct.map(String),
+      chips: bank.chips.map(c => fmtMoney(c) + ' chips'), places: money.method === 'icm' && k ? moneyUI.placeVals(k).map(String) : [], heldBack: money.heldBack,
+      playOn: money.playOn.map(Boolean), playOnPct: money.playOnPct.map(String), share: V.share, pshare: V.pshare,
+      line: V.line, settle: V.settle, foot: V.foot, missing: V.missing, notice: nt ? nt.textContent : '', priceNote: V.priceNote }; },
+  /* every state send to ONE link: the host link gets the host block too */
+  snapshotFor(c){ const s = this.snapshot(), x = c && this.conns.get(c.connectionId); if (this.isHostLink(x)) s.host = this.hostBlock(); return s; },
   photoRev(){ return bank.photos.map(x => x ? x.length : 0).join('.'); },
   snapshot(){
     const P = presentation, sl = P.slides[P.current], type = sl.dataset.type || (P.current === 0 ? 'cover' : (sl.id === 'huSlide' ? 'headsup' : 'winner'));
@@ -4382,7 +4557,7 @@ const phones = {
       mins: brk ? Math.round((+sl.dataset.timer || 0) / 60) : lv ? lv.mins : null,
       next: nx ? Object.assign({ n: brk ? idx + 1 : idx + 2, sb: nx.sb, bb: nx.bb }, type === 'level' && breaks.after(idx) ? { brk: breaks.mins } : {}) : null, remaining, paused,
       players: bank.names.map((n, i) => ({ name: n, chips: bank.chips[i], buyin: bank.buyins[i] })), pot: potTotal(), allowChips: this.allowChips, photoRev: this.photoRev(),
-      now: this.track(), theme: this.theme() };
+      now: this.track(), theme: this.theme(), hostName: this.hostNow() };
   },
   /* PREVIEW 11: the phones follow the clock's theme. The theme the clock shows or is switching to (themes.target = themes.current
      at rest; mid-switch current is 'classic' for a moment, which must never reach a phone). themes is made later in this page. */
@@ -4392,8 +4567,13 @@ const phones = {
   track(){ const sp = spotify, n = sp.now;
     return sp.connected() && n && !n.gone && n.title ? { title: String(n.title), artist: String(n.artist || ''), playing: !!n.playing } : null; },
   /* state to every phone: on every change (debounced) + a heartbeat every 5 s */
-  push(beat){ if (!this.conns.size) return; if (beat){ this.broadcast(this.snapshot()); return; }
-    clearTimeout(this.pushT); this.pushT = setTimeout(() => this.broadcast(this.snapshot()), 120); },
+  push(beat){ this.followHost(false);   /* PREVIEW 14 (task B): keeps the host's seat anchored while names change (fix 1) */
+    if (this.isOpen()) this.renderSeats();   /* PREVIEW 14: the seat rows follow the roster (written only when they change) */
+    if (!this.conns.size) return; if (beat){ this.pushAll(); return; }
+    clearTimeout(this.pushT); this.pushT = setTimeout(() => this.pushAll(), 120); },
+  /* PREVIEW 14: one snapshot for every phone; the host link gets it plus its host block */
+  pushAll(){ const s = this.snapshot(); let hs = null;
+    this.conns.forEach(x => { if (this.isHostLink(x)){ if (!hs) hs = Object.assign({}, s, { host: this.hostBlock() }); this.send(x.c, hs); } else this.send(x.c, s); }); },
   showEmoji(e, name, onSkip){
     emojiSfx.play(e, onSkip);
     const L = this.el('emojiLayer'), f = document.createElement('div'); f.className = 'emoji-fly';
@@ -4410,6 +4590,141 @@ const phones = {
     while (L.children.length > 3) L.firstChild.remove();
   }
 };
+
+/* ============================================================
+   PREVIEW 14: HOST ACTIONS from the host's phone ({ t:'host', op, args }). One row per action: it checks its args (numbers
+   like the iPad's fields), calls the SAME function the iPad's own button or field calls, and answers true or a short
+   refusal. The phone asks any confirm() before it sends; nothing here opens a dialog. Tasks B and C add rows.
+   ============================================================ */
+function hostSeat(s){ return typeof s === 'number' && Number.isInteger(s) && s >= 0 && s < playerCount() ? s : -1; }
+/* ⏭ / ⏮ as the iPad's buttons; a slide still sliding in (0.45 s) is waited for (as openWinner does), never lost */
+function hostJump(dir){
+  return new Promise(ok => { let tries = 0;
+    const go = () => { if (presentation.isAnimating && tries++ < 20){ setTimeout(go, 60); return; }
+      if (dir > 0 && presentation.current === 0){ ok('Use Start'); return; }
+      const before = presentation.current; jumpLevel(dir);
+      ok(presentation.current !== before ? true : dir > 0 ? 'Nothing after this' : 'Nothing before this'); };
+    go(); });
+}
+const HOST_OPS = {
+  pause(){ if (!clock.el) return 'Nothing to pause'; clock.togglePause(); return true; },          /* the ⏸ button */
+  next(){ if (presentation.current === 0) return 'Use Start'; return hostJump(1); },                /* the phone asks New game / Keep before Start */
+  prev(){ return hostJump(-1); },
+  /* Start on the cover: 'new' = New game then Start; 'keep' / 'fresh' = Start. The iPad's own question never opens (the phone asked) */
+  start(a){
+    if (!['new', 'keep', 'fresh'].includes(a.mode)) return 'Not possible';
+    if (presentation.current !== 0) return 'The game has started';
+    if (ngChoice.isOpen()) ngChoice.close();
+    if (startFlow.busy){ if (a.mode === 'new') newGame(); startFlow.go(); return true; }           /* a second Start during the deal = Level 1 now, as on the iPad; New game still resets first (fix 7) */
+    if (a.mode === 'new') newGame();
+    startFlow.go(); return true;
+  },
+  headsup(){ if (headsUp.onSlide()) return 'Heads up is already showing'; headsUp.toggle(); return true; },   /* the Heads up button (a no-op on the real Heads up slide: said, not acked) */
+  winner(){ if (!headsUp.isOpen() && !headsUp.onSlide()) return 'Open Heads up first'; openWinner(); return true; },   /* the 🏆 Winner button */
+  /* any player's chips (0 = OUT); works when "Players can change their own chips" is off; the usual toast with Undo, marked host */
+  chips(a){
+    const i = hostSeat(a.seat); if (i < 0) return 'No such player';
+    if (!(typeof a.value === 'number' || typeof a.value === 'string') || !(Number(a.value) >= 0)) return 'Not a number';
+    const v = clampInt(a.value, 0, 1e9, null); if (v == null) return 'Not a number';
+    const before = bank.chips[i], name = bank.names[i]; if (v === before) return true;
+    bank.chips[i] = v; syncBankUI();
+    phones.toast('<b>' + escapeHtml(name) + '</b> → ' + (v ? fmtMoney(v) + ' chips' : 'OUT') + ' · host', () => { const k = phones.nameIndex(name); if (k >= 0){ bank.chips[k] = before; syncBankUI(); } });
+    return true;
+  },
+  /* + / − one buy-in, exactly the iPad's + / − (money.step: its own rules and limits) */
+  buyin(a){
+    const i = hostSeat(a.seat); if (i < 0) return 'No such player';
+    if (a.step !== 1 && a.step !== -1) return 'Not possible';
+    const before = money.counts[i]; money.step(i, a.step);
+    return money.counts[i] !== before || 'Not possible';
+  },
+
+  /* ---- task B: Blinds (⚙️ Settings → the blind table, ＋ Add level, ✕, Minutes for every level, Break every N levels) ---- */
+  /* one box of the blind table, as typing in it on the iPad: clampMins / clampInt, levelsChanged(false), the table redrawn if open.
+     The level on screen: its blinds change on the level screen at once; new minutes re-time it and the time already used is kept */
+  level(a){
+    if (!(Number.isInteger(a.i) && a.i >= 0 && a.i < levels.length)) return 'No such level';
+    if (!['sb', 'bb', 'mins'].includes(a.k)) return 'Not possible';
+    if (a.id != null && levels[a.i].id !== a.id) return 'The levels changed on the iPad. Type it again';   /* fix 2: the row the phone typed in is another level now */
+    const v = hostWhole(a.v); if (v == null) return 'Not a number';
+    const lv = levels[a.i]; lv[a.k] = a.k === 'mins' ? clampMins(v) : clampInt(v, 0, 1e7, 0);
+    levelsChanged(false); renderBlindRows(); return { ok: true, v: lv[a.k] };
+  },
+  addLevel(){ addLevelRow(); return true; },                                                        /* ＋ Add level */
+  delLevel(a){ if (!(Number.isInteger(a.i) && a.i >= 0 && a.i < levels.length)) return 'No such level';
+    return delLevelRow(a.i) || 'At least one level'; },                                             /* ✕ on a blind row */
+  allMins(a){ const v = hostWhole(a.v); if (v == null) return 'Not a number'; setAllLevelMinutes(clampMins(v)); return { ok: true, v: levels[0].mins }; },   /* Apply to all */
+  breaks(a){ const e = hostWhole(a.every), m = hostWhole(a.mins); if (e == null || m == null) return 'Not a number';
+    breaks.set(e, m); breaks.syncUI(); return { ok: true, v: { every: breaks.every, mins: breaks.mins } }; },                                              /* the two break boxes (0 = no breaks) */
+
+  /* ---- task B: Players (setup) ---- */
+  startStack(a){ const v = hostWhole(a.v); if (v == null) return 'Not a number';                    /* Give everyone this (the phone asked) */
+    giveEveryone(clampInt(v, 0, 1e9, 700));
+    const f = document.getElementById('setStartStack'); if (f && f !== document.activeElement) f.value = bank.startStack;
+    return { ok: true, v: bank.startStack }; },
+  addPlayer(){ if (playerCount() >= MAX_PLAYERS) return 'The table is full (10 players)'; return addPlayer() || 'Not possible'; },   /* ＋ Add player */
+  removePlayer(a){ const i = hostSeat(a.seat); if (i < 0) return 'No such player';                  /* ✕ on a seat (the phone asked the iPad's question) */
+    if (playerCount() <= MIN_PLAYERS) return 'At least 2 players';
+    return removePlayer(i, true) || 'Not possible'; },
+  /* a name typed over a seat, then the field left: the bank, everything that shows it, then the saved players (Players tonight) */
+  rename(a){ const i = hostSeat(a.seat); if (i < 0) return 'No such player';
+    if (typeof a.name !== 'string') return 'Type a name';
+    const nm = pool.cut(a.name); if (!nm) return 'Type a name';
+    if (nm === bank.names[i]) return true;
+    if (bank.names.some((x, j) => j !== i && pool.k(x) === pool.k(nm))) return nm + ' is already playing';
+    bank.names[i] = nm; syncBankUI();
+    pool.sync(); if (poolUI.isOpen()) poolUI.render();
+    phones.followHost(true);                                                        /* fix 1: a finished rename */
+    return { ok: true, v: nm }; },
+
+  /* ---- task B: Extras ---- */
+  allowChips(a){ if (typeof a.on !== 'boolean') return 'Not possible';                               /* the Phones panel's "Allow chips" switch */
+    phones.allowChips = a.on; phones.el('phAllowChips').checked = a.on; phones.save(); return true; },
+  theme(a){ if (!themes.names.includes(a.name)) return 'Not possible'; themes.set(a.name); return true; },      /* the Theme menu / Look (not waited for) */
+  fx(a){ if (!['full', 'light', 'off'].includes(a.mode)) return 'Not possible'; themes.setFx(a.mode); return true; },
+  /* ⏮ ⏯ ⏭ as the iPad's music buttons (sent, not waited for) */
+  song(a){ if (!['previous', 'toggle', 'next'].includes(a.cmd)) return 'Not possible';
+    if (!spotify.connected()) return 'Spotify is not connected on the iPad';
+    if (spotify.premium === false) return 'Play / pause / skip need Spotify Premium';
+    spotify.control(a.cmd); return true; },
+
+  /* ---- task C: Money (⚙️ Settings → Money). Each row calls the tab's own handler body (moneyUI.*), so the rules, the save, the
+     iPad's tab and the phones follow exactly as after the same tap or box on the iPad. A seat op may name the seat's player (nm):
+     a seat that now holds someone else is refused, never changed ---- */
+  buyIn(a){ const v = hostWhole(a.v); if (v == null || !(v > 0)) return 'Not a number';                       /* the Buy-in box, left */
+    moneyUI.buyInDone(String(v)); return { ok: true, v: money.buyIn }; },
+  method(a){ if (!['equal', 'own', 'chips', 'icm'].includes(a.m)) return 'Not possible';                       /* Equal / Own % / By chips / ICM */
+    moneyUI.setMethod(a.m); return true; },
+  inDeal(a){ const i = hostMoneySeat(a); if (typeof i === 'string') return i; if (typeof a.on !== 'boolean') return 'Not possible';   /* a tick in "Tick who is in the deal" */
+    moneyUI.tickDeal(i, a.on); return true; },
+  pct(a){ const i = hostMoneySeat(a); if (typeof i === 'string') return i; const v = hostPctVal(a.v); if (v == null) return 'Not a number';   /* an Own % box */
+    moneyUI.setPct(i, v); return { ok: true, v }; },
+  /* the ICM place boxes, all of them, as the iPad reads them (one per player in the deal) */
+  places(a){ if (money.method !== 'icm') return 'Choose ICM first';
+    const k = money.inDeal.filter(Boolean).length;
+    if (!Array.isArray(a.list) || a.list.length !== k || !k) return 'The deal changed on the iPad. Type it again';
+    const list = a.list.map(hostPctVal); if (list.some(v => v == null)) return 'Not a number';
+    moneyUI.setPlaces(list); return true; },   /* the open tab's boxes follow in update() (syncPlaces, task C fix 1) */
+  heldBack(a){ const v = a.v === '' ? 0 : hostWhole(a.v); if (v == null) return 'Not a number';                /* Hold back AED ('' = 0, as the box) */
+    moneyUI.setHeld(String(v)); return { ok: true, v: money.heldBack }; },
+  playOn(a){ const i = hostMoneySeat(a); if (typeof i === 'string') return i; if (typeof a.on !== 'boolean') return 'Not possible';   /* a tick in "Who won it" */
+    moneyUI.tickPlay(i, a.on); return true; },
+  playOnPct(a){ const i = hostMoneySeat(a); if (typeof i === 'string') return i; const v = hostPctVal(a.v); if (v == null) return 'Not a number';
+    moneyUI.setPlayPct(i, v); return { ok: true, v }; },
+  clearDeal(){ moneyUI.clearDeal(); return true; }                                                             /* Clear deal (the phone asked) */
+};
+/* PREVIEW 14 (task C): a seat for a Money op; with a.nm the seat must still hold that player */
+function hostMoneySeat(a){ const i = hostSeat(a.seat); if (i < 0) return 'No such player';
+  if (a.nm != null && bank.names[i] !== a.nm) return 'The players changed on the iPad. Try again'; return i; }
+/* PREVIEW 14 (task C): a % box's value as the iPad's number box gives it: '' (empty) or a number written as text (at most 12
+   characters); anything else = null */
+function hostPctVal(v){ if (v === '') return '';
+  const t = typeof v === 'number' ? (isFinite(v) ? String(v) : '') : typeof v === 'string' ? v.trim() : '';
+  return t.length <= 12 && /^-?(\d+(\.\d*)?|\.\d+)$/.test(t) ? t : null; }
+/* PREVIEW 14 (task B): a whole number ≥ 0 (a number, or a string of digits), else null: checked BEFORE clampInt, which would turn
+   "abc" or 1.5 into a default or another number */
+function hostWhole(v){ const n = typeof v === 'number' ? v : (typeof v === 'string' && /^\s*\d+\s*$/.test(v) ? Number(v) : NaN);
+  return Number.isSafeInteger(n) && n >= 0 ? n : null; }
 
 /* ============================================================
    KEEP THE SCREEN ON while the clock is open (iPadOS 16.4+)
@@ -4949,6 +5264,7 @@ const themes = (() => {
   function setFx(m){
     if (!FXS.includes(m) || m === fx) return queue;
     fx = m; save(); syncUI();
+    if (typeof phones !== 'undefined') phones.push();   /* PREVIEW 14 (task B fix 4): the host phone's Effects buttons follow at once */
     queue = queue.then(async () => {
       const d = current !== 'classic' && defs[current];
       if (!d){ html.dataset.fx = fx; return; }

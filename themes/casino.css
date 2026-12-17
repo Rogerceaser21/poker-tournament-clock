@@ -530,4 +530,8 @@ body:not(.hu-open):has(#huSlide.active) #pauseBadge{ left:calc(clamp(1.2rem,2.6v
 .pt-new-ava:not(.has-photo)::after{ color:var(--cn-gold-hi); }
 #poolPanel :is(#ptNewBtn, .pt-x){ font-family:'Oswald', -apple-system, "Helvetica Neue", "Apple Symbols", sans-serif; }   /* the ＋ and ✕ signs stay in Oswald / the system font, as on "＋ Add player" */
 .pt-x{ background:#3a120e; border-color:rgba(194,58,50,.85); color:#f3b2ab; }
+/* PREVIEW 14: the host pick in the Phones panel */
+.ph-list .ph-hostline{ font-family:var(--cn-caps); letter-spacing:.12em; color:var(--cn-gold-hi); }
+.ph-list .ph-row .ph-host{ font-family:var(--cn-caps); letter-spacing:.14em; color:var(--cn-gold-hi); background:linear-gradient(180deg,#241a12,#0f0b08); border:1px solid rgba(216,176,98,.55); }
+.ph-list .ph-row .ph-host[aria-pressed="true"]{ color:#1d1407; background:linear-gradient(180deg,#fff0bf 0%,#f0cf7f 22%,#d3a24a 55%,#a9772b 80%,#e0bb68 100%); border-color:#fff0bf; }
 }

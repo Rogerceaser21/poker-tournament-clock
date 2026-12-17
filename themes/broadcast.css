@@ -716,4 +716,8 @@ body{ background:var(--bx-bg0); }
 .pt-new{ border:1px dashed var(--bx-line2); border-radius:2px; background:rgba(0,0,0,.25); }
 .pt-new-ava:not(.has-photo)::after{ color:var(--bx-mute); }
 .pt-x{ border-radius:2px; background:#2a0d13; border:1px solid rgba(255,61,87,.7); color:#ff8f9f; }
+/* PREVIEW 14: the host pick in the Phones panel */
+.ph-list .ph-hostline{ font-family:var(--bx-font); font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--bx-gold); }
+.ph-list .ph-row .ph-host{ font-family:var(--bx-font); font-weight:800; letter-spacing:.12em; text-transform:uppercase; border-radius:2px; color:var(--bx-acc); background:#0b0f14; border:1px solid rgba(47,214,255,.6); }
+.ph-list .ph-row .ph-host[aria-pressed="true"]{ color:var(--bx-acc-ink); background:linear-gradient(180deg, #6fe6ff, #2fd6ff 55%, #12b5e6); border-color:#2fd6ff; }
 }

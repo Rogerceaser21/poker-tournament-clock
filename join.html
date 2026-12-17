@@ -78,11 +78,124 @@ button{ font-family:inherit; cursor:pointer; }
 .receipt{ position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:10; font-size:1rem; letter-spacing:.06em;
   padding:.5em 1.1em; border-radius:999px; background:rgba(6,12,9,.92); border:1.5px solid rgba(61,220,132,.7); color:#bff0cf; opacity:0; transition:opacity .2s; pointer-events:none; white-space:nowrap; }
 .receipt.show{ opacity:1; } .receipt.bad{ border-color:rgba(209,47,42,.8); color:#f4b4b1; }
+/* PREVIEW 14: the host's phone — a gold Host button in the top bar opens a full-screen host panel over the player view
+   (the player view underneath keeps updating). Nothing here animates by itself. */
+.top-r{ display:flex; align-items:center; gap:8px; min-width:0; }
+.host-btn{ font-family:inherit; font-weight:700; font-size:.8rem; letter-spacing:.16em; text-transform:uppercase; color:var(--ink); background:var(--gold); border:none;
+  border-radius:999px; padding:.42em 1em; min-height:34px; box-shadow:inset 0 -2px 0 rgba(0,0,0,.2); flex-shrink:0; }
+.host-btn:active{ transform:scale(.95); }
+/* fix 1: with the Host button the pill never passes the right edge: when brand + Host + pill do not fit on one line, Host and
+   the pill move to a second line (right side, clear of the PREVIEW tag); a pill still too wide there wraps its words */
+.top.with-host{ flex-wrap:wrap; column-gap:8px; row-gap:18px; }
+.top.with-host .brand{ white-space:nowrap; }
+.top.with-host .top-r{ margin-left:auto; max-width:100%; }
+.top.with-host .pill{ min-width:0; }
+html.hp-open, html.hp-open body{ overflow:hidden; }
+.hp{ position:fixed; inset:0; z-index:8; overflow:hidden; overscroll-behavior:contain;
+  background:radial-gradient(130% 90% at 50% 0%, var(--felt-top), var(--felt-bot) 60%, var(--felt-edge)), var(--felt-bot);
+  padding:calc(12px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); }
+.hp-in{ max-width:520px; height:100%; margin:0 auto; display:flex; flex-direction:column; gap:12px; }
+/* task B: the title, ✕ and the tab bar stay on screen; the tab's content scrolls below them (a 30-level table) */
+.hp-body{ flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; display:flex; flex-direction:column; gap:12px; padding-bottom:8px; }
+.hp-head{ display:flex; justify-content:space-between; align-items:center; }
+.hp-title{ font-size:1.15rem; font-weight:700; letter-spacing:.28em; text-transform:uppercase; color:var(--gold-light); }
+.hp-x{ font-family:inherit; font-size:1.3rem; line-height:1; width:44px; height:44px; border-radius:50%; color:var(--cream); background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.15); }
+.hp-tabs{ display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:4px; padding:4px; border-radius:14px; background:rgba(0,0,0,.3); border:1px solid rgba(255,255,255,.08); }
+.hp-tabs button{ font-family:inherit; font-size:.8rem; font-weight:600; letter-spacing:.03em; text-transform:uppercase; min-height:40px; padding:0 1px; border-radius:10px; border:none;
+  color:rgba(246,239,217,.72); background:transparent; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hp-tabs button[aria-selected="true"]{ color:var(--ink); background:var(--gold); }
+.hp-pane{ display:flex; flex-direction:column; gap:12px; }
+#hostPanel .clock{ padding:12px 10px; }
+#hostPanel .time{ font-size:min(20vw, 5rem); }
+#hostPanel .time.paused{ animation:none; }                        /* the player view keeps its own pulse; no second endless animation */
+.hp-hint{ font-size:.95rem; text-align:center; padding:10px 12px; border-radius:12px; color:var(--ink); background:var(--amber); }
+.hp-ctl{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.hp-ctl .wide{ grid-column:1 / -1; }
+#hpHu[aria-pressed="true"]{ box-shadow:inset 0 0 0 2px var(--gold); }   /* Heads up is open on the iPad */
+.hp-choice{ display:grid; gap:8px; }
+.hp-choice .btn{ display:flex; flex-direction:column; align-items:center; gap:2px; padding:10px 12px; }
+.hp-choice .t{ font-size:1.15rem; } .hp-choice .l{ font-size:.85rem; font-weight:400; opacity:.85; }
+.hp-r{ width:100%; font-family:inherit; color:inherit; text-align:left; border:none; cursor:pointer; min-height:44px; }
+.hp-r .bi{ font-size:.9rem; color:rgba(246,239,217,.7); font-variant-numeric:tabular-nums; min-width:2.4em; text-align:right; }
+.hp-seat.open .hp-r{ outline:1.5px solid var(--gold); }
+.hp-pc{ display:flex; flex-direction:column; gap:8px; padding:10px 2px 6px; }
+.hp-steps{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.hp-buy{ display:grid; grid-template-columns:auto 56px 1fr 56px; align-items:center; gap:8px; }
+.hp-buy .bn{ text-align:center; font-size:1.3rem; font-weight:700; font-variant-numeric:tabular-nums; }
+/* task B: Blinds, Players (setup), Extras. Nothing here animates. */
+.hp-opt{ display:flex; flex-direction:column; gap:10px; padding:12px; }
+.hp-bl{ padding:10px 8px; display:flex; flex-direction:column; gap:6px; }
+.hp-levels{ display:flex; flex-direction:column; gap:6px; }
+.hp-lv{ display:grid; grid-template-columns:2.9em minmax(0,1fr) minmax(0,1fr) 3.3em 40px; gap:6px; align-items:center; }
+.hp-lv-h span{ font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; color:var(--gold-light); text-align:center; white-space:nowrap; }
+.hp-lv-h span:first-child{ text-align:left; }
+.hp-lvn{ display:flex; flex-direction:column; align-items:flex-start; line-height:1.05; font-variant-numeric:tabular-nums; }
+.hp-lvn b{ font-size:1.05rem; }
+.hp-now{ display:none; font-size:.62rem; font-weight:700; letter-spacing:.08em; padding:1px 4px; margin-top:2px; border-radius:4px; color:var(--ink); background:var(--gold); }
+.hp-lv.now .hp-now{ display:inline-block; }
+.hp-lv.now .hp-num{ border-color:var(--gold); box-shadow:inset 0 0 0 1px var(--gold); }
+.hp-num{ width:100%; min-width:0; font-family:inherit; font-size:1.05rem; font-weight:600; text-align:center; font-variant-numeric:tabular-nums; color:#fff; background:rgba(0,0,0,.35);
+  border:1px solid rgba(232,184,75,.45); border-radius:10px; min-height:40px; padding:0 2px; -moz-appearance:textfield; appearance:textfield; }
+.hp-num::-webkit-inner-spin-button, .hp-num::-webkit-outer-spin-button, #hostPanel .set input::-webkit-inner-spin-button, #hostPanel .set input::-webkit-outer-spin-button{ -webkit-appearance:none; margin:0; }
+.hp-del{ font-family:inherit; font-size:1rem; width:40px; height:40px; border-radius:10px; color:#f4b4b1; background:rgba(209,47,42,.18); border:1px solid rgba(209,47,42,.5); }
+.hp-del:disabled{ opacity:.3; }
+.hp-add{ min-height:44px; }
+.hp-brk{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; font-size:1.05rem; }
+.hp-brk .hp-num{ width:3.4em; }
+.hp-sw{ display:flex; align-items:center; gap:12px; min-height:44px; font-size:1.05rem; cursor:pointer; }
+.hp-sw input{ -webkit-appearance:none; appearance:none; flex-shrink:0; position:relative; width:52px; height:32px; margin:0; border-radius:999px; cursor:pointer;
+  background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.28); }
+.hp-sw input::after{ content:''; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:var(--cream); }
+.hp-sw input:checked{ background:var(--gold); border-color:var(--gold); }
+.hp-sw input:checked::after{ left:23px; background:var(--ink); }
+.hp-sw input:disabled{ opacity:.4; }
+.hp-seg{ display:grid; gap:8px; }
+.hp-seg2{ grid-template-columns:1fr 1fr; } .hp-seg3{ grid-template-columns:1fr 1fr 1fr; }
+.hp-seg .btn{ font-size:1rem; min-height:44px; padding:0 6px; }
+.hp-music .btn{ font-size:1.35rem; }
+.hp-pc > .btn.danger{ min-height:44px; }
+/* task C: Money (the iPad's Settings → Money: same order and words). Nothing here animates. */
+.hp-mnote{ font-size:.95rem; line-height:1.3; padding:10px 12px; border-radius:12px; color:var(--cream); background:rgba(232,184,75,.16); border:1px solid rgba(232,184,75,.6); }
+.hp-mmiss{ font-size:.95rem; line-height:1.3; padding:10px 12px; border-radius:12px; color:#f6d2cf; background:rgba(209,47,42,.18); border:1px solid rgba(209,47,42,.55); }
+.hp-mbuy{ display:flex; align-items:center; gap:8px; font-size:1.05rem; }
+.hp-mbuy .hp-num{ flex:0 0 auto; width:6.5em; }
+.hp-cur{ font-size:.85rem; font-weight:700; letter-spacing:.08em; color:var(--gold-light); }
+.hp-mpot{ margin-top:0; text-align:left; }
+.hp-seg4{ grid-template-columns:repeat(4, minmax(0, 1fr)); }
+.hp-places{ display:flex; flex-wrap:wrap; gap:6px 12px; }
+.hp-place{ display:inline-flex; align-items:center; gap:4px; font-size:.95rem; color:var(--gold-light); }
+.hp-place span{ min-width:2em; font-variant-numeric:tabular-nums; color:var(--cream); }
+.hp-place .hp-num, .hp-pct .hp-num{ width:3.6em; }
+.hp-mrows{ display:flex; flex-direction:column; gap:6px; }
+.hp-mr{ display:grid; grid-template-columns:minmax(0, 1fr) auto auto; align-items:center; gap:8px; min-height:48px; padding:2px 8px; border-radius:12px; background:rgba(255,255,255,.05); }
+.hp-tick{ display:flex; align-items:center; gap:10px; min-width:0; min-height:44px; cursor:pointer; }
+.hp-tick input{ -webkit-appearance:none; appearance:none; flex-shrink:0; position:relative; width:26px; height:26px; margin:0; border-radius:7px; cursor:pointer;
+  border:1.5px solid rgba(232,184,75,.75); background:rgba(0,0,0,.3); }
+.hp-tick input:checked{ background:var(--gold); border-color:var(--gold); }
+.hp-tick input:checked::after{ content:''; position:absolute; left:7.5px; top:2.5px; width:6px; height:12px; border:solid var(--ink); border-width:0 3px 3px 0; transform:rotate(45deg); }
+.hp-tick input:disabled{ opacity:.4; }
+.hp-mnm{ display:flex; flex-direction:column; min-width:0; line-height:1.15; }
+.hp-mnm .nm{ font-size:1.05rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.hp-mch{ font-size:.75rem; letter-spacing:.08em; text-transform:uppercase; color:rgba(246,239,217,.62); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hp-pct{ display:inline-flex; align-items:center; gap:3px; font-weight:700; color:var(--gold-light); }
+.hp-msh{ text-align:right; font-weight:700; color:var(--gold-light); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.hp-msh:empty{ display:none; }
+.hp-mline{ text-align:left; }
+.hp-mt{ width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+.hp-mt th{ font-size:.68rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--gold-light); text-align:right; padding:2px 4px 6px; white-space:nowrap; }
+.hp-mt td{ font-size:1rem; font-weight:600; text-align:right; padding:7px 4px; border-top:1px solid rgba(255,255,255,.09); white-space:nowrap; vertical-align:top; }
+.hp-mt th:first-child, .hp-mt td:first-child{ text-align:left; padding-left:2px; }
+.hp-mt td:first-child{ max-width:0; width:100%; overflow:hidden; text-overflow:ellipsis; }   /* the name takes what is left, cut with … */
+.hp-mt td small{ display:block; font-size:.7rem; font-weight:400; color:rgba(246,239,217,.62); }
+.hp-mt tfoot td{ font-weight:700; color:var(--gold-light); }
+.hp-mt tfoot tr{ background:rgba(232,184,75,.14); }   /* on the row, not the cells: no seam between cells */
+.hp-mt .pos{ color:#9be6a5; } .hp-mt .neg{ color:#f4b4b1; }
+#hpmClear{ min-height:48px; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><span class="brand" style="position:relative">♠ Poker Clock</span><span class="pill" id="pill">Connecting…</span></div>
+  <div class="top"><span class="brand" style="position:relative">♠ Poker Clock</span><span class="top-r"><button type="button" class="host-btn hide" id="hostBtn" aria-haspopup="dialog">Host</button><span class="pill" id="pill">Connecting…</span></span></div>
 
   <div class="card big-msg hide" id="noRoom">This link is missing its room code.<br>Scan the QR code on the clock again.</div>
 
@@ -116,6 +229,104 @@ button{ font-family:inherit; cursor:pointer; }
     <div class="card"><div class="k" style="margin-bottom:10px">Chip count</div><div class="list" id="list"></div><div class="pot" id="pot"></div></div>
 
     <button class="link" id="notMe">Not you? Change player</button>
+  </div>
+</div>
+
+<!-- PREVIEW 14: the host panel (only on the host's phone). Tabs: Clock, Players (later rounds add Blinds, Extras, Money) -->
+<div class="hp hide" id="hostPanel" role="dialog" aria-label="Host">
+  <div class="hp-in">
+    <div class="hp-head"><span class="hp-title">Host</span><button type="button" class="hp-x" id="hpClose" aria-label="Close">✕</button></div>
+    <div class="hp-tabs" id="hpTabs" role="tablist"><button type="button" role="tab" data-htab="clock" aria-selected="true">Clock</button><button type="button" role="tab" data-htab="blinds" aria-selected="false">Blinds</button><button type="button" role="tab" data-htab="players" aria-selected="false">Players</button><button type="button" role="tab" data-htab="extras" aria-selected="false">Extras</button><button type="button" role="tab" data-htab="money" aria-selected="false">Money</button></div>
+    <div class="hp-body" id="hpBody">   <!-- task B: the tabs' content scrolls here; the title, ✕ and the tab bar stay on screen -->
+    <div class="hp-pane" id="hpClock">
+      <div class="card clock"><div class="lv" id="hpLv">—</div><div class="time" id="hpTime">--:--</div><div class="blinds" id="hpBlinds"></div><div class="next" id="hpNext"></div></div>
+      <div class="hp-hint hide" id="hpSoundHint">Tap the iPad screen once so the clock can play sounds</div>
+      <div class="hp-ctl" id="hpCtl">
+        <button type="button" class="btn wide" data-hop="pause" id="hpPause">Pause</button>
+        <button type="button" class="btn ghost" data-hop="prev" id="hpPrev">⏮ Previous</button>
+        <button type="button" class="btn ghost" data-hop="next" id="hpNextBtn">Next ⏭</button>
+        <button type="button" class="btn ghost" data-hop="headsup" id="hpHu" aria-pressed="false">Heads up</button>
+        <button type="button" class="btn" data-hop="winner" id="hpWin">🏆 Winner</button>
+        <button type="button" class="btn wide" id="hpStart">Start</button>
+      </div>
+      <div class="hp-choice hide" id="hpChoice">
+        <button type="button" class="btn" id="hpNew"><span class="t">New game</span><span class="l" id="hpNewLine">Everyone back to 700 chips and 1 buy-in</span></button>
+        <button type="button" class="btn ghost" id="hpKeep"><span class="t">Keep these chips</span><span class="l">Carry on the game that was running</span></button>
+      </div>
+    </div>
+    <!-- task B: Blinds -->
+    <div class="hp-pane hide" id="hpBlindsTab">
+      <div class="card hp-bl">
+        <div class="hp-lv hp-lv-h" aria-hidden="true"><span>Level</span><span>Small</span><span>Big</span><span>Min</span><span></span></div>
+        <div class="hp-levels" id="hpLevels"></div>
+        <button type="button" class="btn ghost hp-add" id="hpAddLevel">＋ Add level</button>
+      </div>
+      <div class="card hp-opt">
+        <div class="k">Minutes for every level</div>
+        <div class="set"><input type="number" inputmode="numeric" min="1" max="180" id="hpAllMins" aria-label="Minutes for every level"><button type="button" class="btn" id="hpAllBtn" style="padding:0 14px">Apply to all</button></div>
+      </div>
+      <div class="card hp-opt">
+        <div class="k">Breaks</div>
+        <div class="hp-brk">Break every <input class="hp-num" type="number" inputmode="numeric" min="0" max="20" id="hpBrkEvery" aria-label="Break every N levels"> levels · <input class="hp-num" type="number" inputmode="numeric" min="1" max="60" id="hpBrkMins" aria-label="Break minutes"> minutes</div>
+        <div class="note">0 = no breaks</div>
+      </div>
+    </div>
+    <div class="hp-pane hide" id="hpPlayers">
+      <div class="note hide" id="hpOffNote">Your changes work even when phone chip changes are off</div>
+      <div class="list" id="hpList"></div>
+      <button type="button" class="btn ghost hp-add" id="hpAddPlayer">＋ Add player</button>
+      <div class="card hp-opt">
+        <div class="k">Starting stack</div>
+        <div class="set"><input type="number" inputmode="numeric" min="0" id="hpStack" aria-label="Starting stack"><button type="button" class="btn" id="hpStackBtn" style="padding:0 14px">Give everyone this</button></div>
+      </div>
+    </div>
+    <!-- task B: Extras -->
+    <div class="hp-pane hide" id="hpExtras">
+      <div class="card hp-opt"><label class="hp-sw"><input type="checkbox" id="hpAllow"><span>Players can change their own chips</span></label></div>
+      <div class="card hp-opt">
+        <div class="k">Look</div>
+        <div class="hp-seg hp-seg2" id="hpLooks"><button type="button" class="btn ghost" data-hlook="classic" aria-pressed="false">Classic</button><button type="button" class="btn ghost" data-hlook="casino" aria-pressed="false">Casino night</button><button type="button" class="btn ghost" data-hlook="broadcast" aria-pressed="false">Broadcast</button><button type="button" class="btn ghost" data-hlook="neon" aria-pressed="false">Neon arcade</button></div>
+        <div class="k" style="margin-top:6px">Effects</div>
+        <div class="hp-seg hp-seg3" id="hpFx"><button type="button" class="btn ghost" data-hfx="full" aria-pressed="false">Full</button><button type="button" class="btn ghost" data-hfx="light" aria-pressed="false">Light</button><button type="button" class="btn ghost" data-hfx="off" aria-pressed="false">Off</button></div>
+      </div>
+      <div class="card hp-opt">
+        <div class="k">Music</div>
+        <div class="hp-seg hp-seg3 hp-music" id="hpMusic"><button type="button" class="btn ghost" data-hsong="previous" aria-label="Previous song">⏮</button><button type="button" class="btn" data-hsong="toggle" aria-label="Play or pause">⏯</button><button type="button" class="btn ghost" data-hsong="next" aria-label="Next song">⏭</button></div>
+        <div class="note hide" id="hpNoSp">Spotify is not connected on the iPad</div>
+      </div>
+    </div>
+    <!-- task C: Money (the iPad's ⚙️ Settings → Money, same order and words; every number comes from the clock) -->
+    <div class="hp-pane hide" id="hpMoney">
+      <div class="hp-mnote hide" id="hpmNotice" role="status"></div>
+      <div class="hp-mnote hide" id="hpmPrice" role="status"></div>
+      <div class="card hp-opt">
+        <div class="hp-mbuy">Buy-in <span class="hp-cur">AED</span><input class="hp-num" type="number" inputmode="numeric" min="1" id="hpmBuyIn" aria-label="Buy-in amount in AED"></div>
+        <div class="note">one buy-in tonight · ＋ / − on Players count them</div>
+        <div class="pot hp-mpot" id="hpmPot"></div>
+      </div>
+      <div class="card hp-opt">
+        <div class="k">Deal</div>
+        <div class="hp-seg hp-seg4" id="hpmMethods" role="group" aria-label="How the deal is split"><button type="button" class="btn ghost" data-hmeth="equal" aria-pressed="false">Equal</button><button type="button" class="btn ghost" data-hmeth="own" aria-pressed="false">Own %</button><button type="button" class="btn ghost" data-hmeth="chips" aria-pressed="false">By chips</button><button type="button" class="btn ghost" data-hmeth="icm" aria-pressed="false">ICM</button></div>
+        <div class="hp-mbox hide" id="hpmIcm"><div class="note" style="margin-bottom:6px">Shares by chip count and place prizes</div><div class="hp-places" id="hpmPlaces"></div></div>
+        <div class="note">Tick who is in the deal</div>
+        <div class="hp-mrows" id="hpmDeal"></div>
+        <div class="note hp-mline" id="hpmLine"></div>
+      </div>
+      <div class="card hp-opt">
+        <div class="k">Play on for</div>
+        <div class="hp-mbuy">Hold back <span class="hp-cur">AED</span><input class="hp-num" type="number" inputmode="numeric" min="0" id="hpmHeld" aria-label="Amount played on for, in AED"></div>
+        <div class="note">0 = none · comes out of the deal</div>
+        <div class="hp-mbox hide" id="hpmPlayBox"><div class="note" style="margin-bottom:6px">Who won it (tick) and how it was split (%)</div><div class="hp-mrows" id="hpmPlay"></div></div>
+      </div>
+      <div class="card hp-opt">
+        <div class="k">Settle up</div>
+        <table class="hp-mt"><thead><tr><th>Player</th><th>Paid</th><th>Gets</th><th>Win / loss</th></tr></thead><tbody id="hpmSettle"></tbody><tfoot><tr id="hpmFoot"><td>Total</td><td></td><td></td><td></td></tr></tfoot></table>
+        <div class="hp-mmiss hide" id="hpmMissing" role="status"></div>
+      </div>
+      <button type="button" class="btn danger" id="hpmClear">Clear deal</button>
+      <div class="note" style="text-align:center">Clears the ticks, % and play on · keeps who paid</div>
+    </div>
+    </div>
   </div>
 </div>
 
@@ -178,9 +389,17 @@ function armTry(){ clearTimeout(tryT); const n = ++tryN; tryT = setTimeout(() =>
   reconnectNow(); }, TRY_MS); }
 function disarmTry(){ clearTimeout(tryT); tryN++; }
 let state = null, recvAt = 0, photos = [], photoRev = null, lastEmojiSent = 0;
+/* PREVIEW 14: the host panel. hostData = the last host block the clock sent (kept while state.hostName is still this phone's name) */
+let hostData = null, hpOpen = false, hpTab = 'clock', hpSeat = -1, hpAsk = false, hpRoster = null;
+/* task B: the Blinds rows' key (number of levels), the seat count the open player belongs to, the host's own rename in flight */
+let hpLvKey = null, hpCount = null, selfRename = null;
+const HP_PANES = { clock: 'hpClock', blinds: 'hpBlindsTab', players: 'hpPlayers', extras: 'hpExtras', money: 'hpMoney' };
 
 function pill(text, cls){ const p = $('pill'); p.textContent = text; p.className = 'pill' + (cls ? ' ' + cls : ''); }
-function setLive(on){ live = on; document.querySelectorAll('[data-step], #setBtn, #outBtn, #emojis button').forEach(b => b.disabled = !on || (b.closest('#chipCtl') && !(state && state.allowChips))); }
+function setLive(on){ live = on; document.querySelectorAll('[data-step], #setBtn, #outBtn, #emojis button').forEach(b => b.disabled = !on || (b.closest('#chipCtl') && !chipsOk())); hpDisable(); }
+/* PREVIEW 14: this phone is the host when the clock names its player as host; the host's own chips work even when phone chip changes are off */
+function amHost(){ return !!(state && typeof state.hostName === 'string' && myName() && state.hostName === myName()); }
+function chipsOk(){ return !!(state && (state.allowChips || amHost())); }
 
 /* ---------- connection: connect, watch, and come back by itself ---------- */
 function connect(){
@@ -223,11 +442,12 @@ function hello(){ send({ t: 'hello', name: myName() }); }
 /* receipts: the iPad answers every emoji / chip change; no answer in 3 s = not delivered */
 const pending = new Map(); let rcT = null;
 function receipt(text, bad){ const r = $('receipt'); r.textContent = text; r.className = 'receipt show' + (bad ? ' bad' : ''); clearTimeout(rcT); rcT = setTimeout(() => r.className = 'receipt' + (bad ? ' bad' : ''), bad ? 3200 : 1600); }
-function sendTracked(msg, okText){
+function sendTracked(msg, okText, onAck){
   const id = Math.random().toString(36).slice(2, 10); msg.id = id; msg.name = myName();
-  if (!live || !conn || !conn.open){ receipt('✗ Not connected — reconnecting…', true); reconnectNow(); return; }
+  if (!live || !conn || !conn.open){ receipt('✗ Not connected — reconnecting…', true); reconnectNow(); return false; }
   send(msg);
-  pending.set(id, { okText, t: setTimeout(() => { pending.delete(id); receipt('✗ Not delivered — reconnecting…', true); reconnectNow(); }, 3000) });
+  pending.set(id, { okText, onAck, t: setTimeout(() => { pending.delete(id); receipt('✗ Not delivered — reconnecting…', true); reconnectNow(); if (onAck) onAck(false); }, 3000) });
+  return true;
 }
 
 /* watchdog: the iPad talks every 5 s; 12 s of silence = the link died (phone slept, Wi-Fi blip) */
@@ -255,10 +475,10 @@ function applyTheme(t){
 /* ---------- messages from the iPad ---------- */
 function onData(d){
   if (!d || typeof d !== 'object') return;
-  if (d.t === 'state'){ state = d; recvAt = performance.now(); applyTheme(d.theme); if (d.photoRev !== photoRev) send({ t: 'photos' }); render(); return; }
+  if (d.t === 'state'){ state = d; if (d.host && typeof d.host === 'object') hostData = d.host; recvAt = performance.now(); applyTheme(d.theme); if (d.photoRev !== photoRev) send({ t: 'photos' }); render(); return; }
   if (d.t === 'photos'){ photos = d.photos || []; photoRev = d.rev; render(); return; }
   if (d.t === 'emoji'){ flyEmoji(d.e, d.name); return; }
-  if (d.t === 'ack'){ const p = pending.get(d.id); if (!p) return; clearTimeout(p.t); pending.delete(d.id); receipt(d.ok ? p.okText : '✗ ' + (d.why || 'Not accepted'), !d.ok); }
+  if (d.t === 'ack'){ const p = pending.get(d.id); if (!p) return; clearTimeout(p.t); pending.delete(d.id); receipt(d.ok ? (typeof p.okText === 'function' ? p.okText(d) : p.okText) : '✗ ' + (d.why || 'Not accepted'), !d.ok); if (p.onAck) p.onAck(!!d.ok); }
   if (d.t === 'skipped'){ receipt('✗ ' + (d.e ? d.e + ' ' : '') + 'skipped, too many sounds', true); return; }   /* PREVIEW: the iPad had more than 6 sounds waiting */
 }
 
@@ -266,12 +486,15 @@ function onData(d){
 function myIndex(){ return state && me && me.name ? state.players.findIndex(p => p.name === me.name) : -1; }
 function render(){
   if (!state) return;
-  if (me && me.name && myIndex() < 0 && !me.watch){ me = null; saveMe(); }   /* renamed / removed on the iPad: pick again */
+  /* PREVIEW 14 (task B): this phone renamed its OWN seat from the host panel: it takes the seat's new name (and tells the clock), never "Who are you?" */
+  if (selfRename && me && me.name === selfRename.from && !me.watch && myIndex() < 0){ const np = state.players[selfRename.seat];
+    if (np && np.name !== selfRename.from){ me.name = np.name; saveMe(); selfRename = null; hello(); } }
+  if (me && me.name && myIndex() < 0 && !me.watch){ me = null; saveMe(); hello(); }   /* renamed / removed on the iPad: pick again (task B fix 2: and tell the clock at once, so this link stops claiming the old name) */
   const needPick = !me;
   $('picker').classList.toggle('hide', !needPick); $('game').classList.toggle('hide', needPick);
   if (needPick){
     $('pickList').innerHTML = state.players.map(p => '<button class="btn ghost" data-pick="' + esc(p.name) + '">' + esc(p.name) + '</button>').join('');
-    return;
+    syncHost(); return;
   }
   /* level */
   const T = state.type;
@@ -287,7 +510,7 @@ function render(){
   if (mine){
     $('meName').textContent = mine.name; $('meChips').textContent = mine.chips > 0 ? fmt(mine.chips) : 'OUT';
     ava($('meAva'), i, mine.name);
-    $('chipCtl').classList.toggle('hide', !state.allowChips); $('chipNote').classList.toggle('hide', !!state.allowChips);
+    $('chipCtl').classList.toggle('hide', !chipsOk()); $('chipNote').classList.toggle('hide', chipsOk());
   }
   /* the clock's Spotify song (text only: names come from Spotify) */
   const np = state.now && typeof state.now === 'object' && state.now.title ? state.now : null;
@@ -300,13 +523,15 @@ function render(){
   $('list').querySelectorAll('[data-ava]').forEach(a => ava(a, +a.dataset.ava, state.players[+a.dataset.ava].name));
   $('pot').innerHTML = 'Pot · <b>AED ' + fmt(state.pot) + '</b>';
   setLive(live);
+  syncHost();
 }
 function ava(el, i, name){ const ph = photos[i]; if (ph){ el.style.backgroundImage = 'url("' + ph + '")'; el.textContent = ''; } else { el.style.backgroundImage = ''; el.textContent = initial(name); } }
 function tick(){
-  if (!state || state.remaining == null){ $('time').textContent = state && state.type === 'cover' && state.mins ? state.mins + ':00' : '--:--'; $('time').classList.remove('paused'); return; }
+  if (!state || state.remaining == null){ $('time').textContent = state && state.type === 'cover' && state.mins ? state.mins + ':00' : '--:--'; $('time').classList.remove('paused'); hpTick(); return; }
   const ms = state.paused ? state.remaining : Math.max(0, state.remaining - (performance.now() - recvAt)), s = Math.ceil(ms / 1000);
   $('time').textContent = state.type === 'transition' ? String(s) : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   $('time').classList.toggle('paused', !!state.paused);
+  hpTick();
 }
 setInterval(tick, 250);
 function flyEmoji(e, name){ const f = document.createElement('div'); f.className = 'fly'; f.style.left = (10 + Math.random() * 70) + '%';
@@ -325,13 +550,271 @@ document.addEventListener('click', (ev) => {
   const st = ev.target.closest('[data-step]');
   if (st){ const i = myIndex(); if (i < 0) return; sendChips(Math.max(0, state.players[i].chips + (+st.dataset.step))); return; }
 });
-function sendChips(v){ const i = myIndex(); if (i < 0 || !live || !state.allowChips) return;
+function sendChips(v){ const i = myIndex(); if (i < 0 || !live || !chipsOk()) return;
   state.players[i].chips = v; render();                                  /* show it now; the iPad's answer confirms it */
+  if (!state.allowChips){ sendTracked({ t: 'host', op: 'chips', args: { seat: i, value: v } }, '✓ Chips updated on the clock'); return; }   /* PREVIEW 14: the host, chip changes off */
   sendTracked({ t: 'chips', value: v }, '✓ Chips updated on the clock'); }
 $('setBtn').addEventListener('click', () => { const v = parseInt($('setVal').value, 10); if (!isNaN(v) && v >= 0){ sendChips(v); $('setVal').value = ''; $('setVal').blur(); } });
 $('outBtn').addEventListener('click', () => { if (confirm('Mark yourself OUT (0 chips)?')) sendChips(0); });
 $('watchOnly').addEventListener('click', () => { me = { room: ROOM, name: null, watch: true }; saveMe(); render(); });
 $('notMe').addEventListener('click', () => { me = null; saveMe(); hello(); render(); });
+
+/* ---------- PREVIEW 14: the host panel ---------- */
+const setTxt = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+const setHtml = (el, h) => { if (el.innerHTML !== h) el.innerHTML = h; };
+/* the Host button shows only on the host's phone; the panel closes when the host is cleared or moved, or the player changes */
+function syncHost(){
+  const h = amHost();
+  if (!h){ hostData = null; if (hpOpen) closeHost(); }
+  $('hostBtn').classList.toggle('hide', !h); document.querySelector('.top').classList.toggle('with-host', h);
+  if (h && hpOpen) renderHostPanel();
+}
+function openHost(){ if (!amHost()) return; hpOpen = true; $('hostPanel').classList.remove('hide'); document.documentElement.classList.add('hp-open'); renderHostPanel(); }
+function closeHost(){ hpOpen = false; hpAsk = false; $('hostPanel').classList.add('hide'); document.documentElement.classList.remove('hp-open'); }
+/* the time on the Clock tab = the player view's time (written only when it changes, only while the panel is open) */
+function hpTick(){ if (!hpOpen) return; const t = $('time'), h = $('hpTime'); setTxt(h, t.textContent); h.classList.toggle('paused', t.classList.contains('paused')); }
+function renderHostPanel(){
+  if (!hpOpen || !state) return;
+  const H = hostData || {}, T = state.type, cover = T === 'cover', running = state.remaining != null, hu = !!H.hu;
+  document.querySelectorAll('#hpTabs [data-htab]').forEach(b => { const on = b.dataset.htab === hpTab; if (b.getAttribute('aria-selected') !== String(on)) b.setAttribute('aria-selected', String(on)); });
+  Object.keys(HP_PANES).forEach(k => $(HP_PANES[k]).classList.toggle('hide', hpTab !== k));
+  /* Clock tab: the same level / time / blinds block as the player view */
+  setHtml($('hpLv'), $('lv').innerHTML); setHtml($('hpBlinds'), $('blinds').innerHTML); setHtml($('hpNext'), $('next').innerHTML);
+  document.querySelector('#hpClock .card.clock').classList.toggle('trans', T === 'transition'); hpTick();
+  $('hpSoundHint').classList.toggle('hide', H.soundsReady !== false);
+  $('hpPause').classList.toggle('hide', !running); setTxt($('hpPause'), state.paused ? 'Play' : 'Pause');
+  $('hpPrev').classList.toggle('hide', cover); $('hpNextBtn').classList.toggle('hide', cover);
+  $('hpHu').classList.toggle('hide', cover); if ($('hpHu').getAttribute('aria-pressed') !== String(hu || T === 'headsup')) $('hpHu').setAttribute('aria-pressed', String(hu || T === 'headsup'));
+  $('hpWin').classList.toggle('hide', !((hu || T === 'headsup') && T !== 'winner'));
+  if (!cover) hpAsk = false;
+  $('hpStart').classList.toggle('hide', !cover || hpAsk); $('hpChoice').classList.toggle('hide', !(cover && hpAsk));
+  setTxt($('hpNewLine'), 'Everyone back to ' + fmt(H.startStack != null ? H.startStack : 0) + ' chips and 1 buy-in');
+  if (hpTab === 'players') renderHpPlayers();
+  if (hpTab === 'blinds') renderHpBlinds();
+  if (hpTab === 'extras') renderHpExtras();
+  if (hpTab === 'money') renderHpMoney();
+  hpDisable();
+}
+/* Players tab: one row per seat (seat order); a tap opens that player's controls. Rows are built once per roster and then only
+   their texts change, so a box being typed in is never wiped or moved by the clock's pushes */
+function renderHpPlayers(){
+  const P = state.players, H = hostData || {}, L = $('hpList'), key = JSON.stringify(P.map(p => p.name));
+  $('hpOffNote').classList.toggle('hide', !!state.allowChips);
+  if (key !== hpRoster && P.length === hpCount && L.children.length === P.length){   /* fix 2: names only (a rename): rows stay, nothing typed is touched */
+    P.forEach((p, i) => L.children[i].querySelectorAll('[data-nm]').forEach(x => { if (x.dataset.nm !== p.name) x.dataset.nm = p.name; })); hpRoster = key;
+  }
+  if (key !== hpRoster){
+    const keep = {}; L.querySelectorAll('[data-hset]').forEach(x => { if (x.value !== '') keep[x.dataset.nm] = x.value; });
+    const keepN = {}; L.querySelectorAll('[data-hname]').forEach(x => { if (x.dataset.dirty) keepN[x.dataset.nm] = x.value; });   /* task B: a name being typed */
+    L.innerHTML = P.map((p, i) => '<div class="hp-seat" data-hseat="' + i + '"><button type="button" class="row hp-r" data-hopen="' + i + '"><span class="nm"></span><span class="ct"></span><span class="bi"></span></button>'
+      + '<div class="hp-pc hide"><div class="hp-steps"><button type="button" class="btn ghost" data-hchip="-500">−500</button><button type="button" class="btn" data-hchip="500">+500</button></div>'
+      + '<div class="set"><input type="number" inputmode="numeric" min="0" placeholder="Exact chips" aria-label="Exact chips" data-hset="' + i + '" data-nm="' + esc(p.name) + '"><button type="button" class="btn" data-hsetbtn style="padding:0 18px">Set</button><button type="button" class="btn danger" data-hout style="padding:0 14px">Out</button></div>'
+      + '<div class="hp-buy"><span class="k">Buy-ins</span><button type="button" class="btn ghost" data-hbuy="-1" aria-label="One buy-in less">−</button><span class="bn"></span><button type="button" class="btn" data-hbuy="1" aria-label="One buy-in more">+</button></div>'
+      + '<div class="set"><input type="text" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Name" aria-label="Name" data-hname="' + i + '" data-nm="' + esc(p.name) + '"><button type="button" class="btn" data-hrename style="padding:0 16px">Rename</button></div>'
+      + '<button type="button" class="btn danger" data-hremove>Remove from game</button></div></div>').join('');
+    L.querySelectorAll('[data-hset]').forEach(x => { if (keep[x.dataset.nm] != null) x.value = keep[x.dataset.nm]; });
+    L.querySelectorAll('[data-hname]').forEach(x => { if (keepN[x.dataset.nm] != null){ x.value = keepN[x.dataset.nm]; x.dataset.dirty = '1'; } });
+    if (P.length !== hpCount) hpSeat = -1;   /* task B: a player added or removed: no player's controls stay open (a second Remove never lands on the next one) */
+    hpCount = P.length; hpRoster = key;
+  }
+  P.forEach((p, i) => { const s = L.children[i]; if (!s) return; const n = H.counts && H.counts[i] != null ? H.counts[i] : null, r = s.firstElementChild;
+    setTxt(r.querySelector('.nm'), p.name); setTxt(r.querySelector('.ct'), p.chips > 0 ? fmt(p.chips) : 'OUT'); setTxt(r.querySelector('.bi'), n == null ? '' : '×' + n);
+    r.classList.toggle('out', !(p.chips > 0)); s.classList.toggle('open', i === hpSeat); s.querySelector('.hp-pc').classList.toggle('hide', i !== hpSeat);
+    setTxt(s.querySelector('.bn'), n == null ? '–' : '×' + n); const m = s.querySelector('[data-hbuy="-1"]'), off = n != null && n <= 0; setOff(m, off);
+    setVal(s.querySelector('[data-hname]'), p.name); s.querySelector('[data-hremove]').classList.toggle('hide', P.length <= 2); });   /* fix 7: none at 2 players */
+  setVal($('hpStack'), H.startStack != null ? H.startStack : '');
+}
+function sendHost(op, args, okText){ sendTracked({ t: 'host', op, args }, okText); }
+function hostChips(i, v){ const p = state && state.players[i]; if (!p || offline()) return;
+  p.chips = v; render();                                                 /* fix 4: show it now (a second quick tap adds to it), as sendChips does */
+  sendHost('chips', { seat: i, value: v }, '✓ ' + p.name + ' → ' + (v ? fmt(v) + ' chips' : 'OUT')); }
+function setFromBox(inp){ if (!inp || inp.value === '') return; const v = parseInt(inp.value, 10); if (isNaN(v) || v < 0) return; if (offline()) return; inp.value = ''; hostChips(+inp.dataset.hset, v); }
+/* Start: a fresh game (everyone at the starting stack, one buy-in, nothing else paid) just starts; otherwise New game / Keep these chips */
+function hostStart(){ const H = hostData, P = state.players;
+  const fresh = !!(H && H.counts && P.every((p, i) => p.chips === H.startStack && H.counts[i] === 1 && p.buyin === H.buyIn));
+  if (fresh){ sendHost('start', { mode: 'fresh' }, '✓ Starting'); return; }
+  hpAsk = true; renderHostPanel(); }
+$('hostBtn').addEventListener('click', () => openHost());
+$('hostPanel').addEventListener('click', (ev) => {
+  const t = ev.target.closest('button'); if (!t || !state) return;
+  if (t.id === 'hpClose'){ closeHost(); return; }
+  if (t.dataset.htab){ hpTab = t.dataset.htab; renderHostPanel(); return; }
+  if (t.id === 'hpStart'){ hostStart(); return; }
+  if (t.id === 'hpNew' || t.id === 'hpKeep'){ const nw = t.id === 'hpNew'; hpAsk = false; renderHostPanel(); sendHost('start', { mode: nw ? 'new' : 'keep' }, nw ? '✓ New game, starting' : '✓ Starting with these chips'); return; }
+  if (t.dataset.hop){ const op = t.dataset.hop, hu = !!(hostData && hostData.hu) || state.type === 'headsup';
+    sendHost(op, {}, { pause: state.paused ? '✓ Playing' : '✓ Paused', prev: '✓ Previous', next: '✓ Next', headsup: hu ? '✓ Heads up closed' : '✓ Heads up', winner: '✓ Winner page' }[op] || '✓ Done'); return; }
+  if (t.dataset.hopen != null){ const i = +t.dataset.hopen; hpSeat = hpSeat === i ? -1 : i; renderHostPanel(); return; }
+  /* task B: Blinds */
+  if (t.dataset.hdel != null){ const i = +t.dataset.hdel; if (confirm('Remove level ' + (i + 1) + '?')) sendHost('delLevel', { i }, '✓ Level ' + (i + 1) + ' removed'); return; }
+  if (t.id === 'hpAddLevel'){ sendHost('addLevel', {}, '✓ Level added'); return; }
+  if (t.id === 'hpAllBtn'){ allMinsSend(); return; }
+  /* task B: Players */
+  if (t.id === 'hpAddPlayer'){ sendHost('addPlayer', {}, '✓ Player added'); return; }
+  if (t.id === 'hpStackBtn'){ stackSend(); return; }
+  /* task B: Extras */
+  if (t.dataset.hlook){ sendHost('theme', { name: t.dataset.hlook }, '✓ Look: ' + t.textContent); return; }
+  if (t.dataset.hfx){ sendHost('fx', { mode: t.dataset.hfx }, '✓ Effects: ' + t.textContent); return; }
+  if (t.dataset.hsong){ sendHost('song', { cmd: t.dataset.hsong }, { previous: '✓ Previous song', toggle: '✓ Play / pause', next: '✓ Next song' }[t.dataset.hsong]); return; }
+  /* task C: Money */
+  if (t.dataset.hmeth){ sendHost('method', { m: t.dataset.hmeth }, '✓ Deal: ' + t.textContent); return; }
+  if (t.id === 'hpmClear'){ if (confirm('Clear the deal? Ticks, % and play on are cleared; who paid stays.')) sendHost('clearDeal', {}, '✓ Deal cleared'); return; }
+  const se = t.closest('[data-hseat]'); if (!se) return; const i = +se.dataset.hseat, p = state.players[i]; if (!p) return;
+  if (t.hasAttribute('data-hrename')){ renameSend(se.querySelector('[data-hname]')); return; }
+  if (t.hasAttribute('data-hremove')){ if (confirm('Remove ' + p.name + ' from the game? Their buy-in (AED ' + fmt(p.buyin) + ') comes out of the pot.')) sendHost('removePlayer', { seat: i }, '✓ ' + p.name + ' removed'); return; }
+  if (t.dataset.hchip){ hostChips(i, Math.max(0, p.chips + (+t.dataset.hchip))); return; }
+  if (t.hasAttribute('data-hsetbtn')){ setFromBox(se.querySelector('[data-hset]')); return; }
+  if (t.hasAttribute('data-hout')){ if (confirm('Mark ' + p.name + ' OUT (0 chips)?')) hostChips(i, 0); return; }
+  if (t.dataset.hbuy){ const st = +t.dataset.hbuy; if (st < 0 && !confirm('One buy-in less for ' + p.name + '?')) return;
+    sendHost('buyin', { seat: i, step: st }, '✓ ' + p.name + ': one buy-in ' + (st > 0 ? 'more' : 'less')); return; }
+});
+/* a value is sent when it is done: Set, Enter, or leaving the box (change), never per keystroke */
+$('hpList').addEventListener('change', (ev) => { if (ev.target.matches('[data-hset]')) setFromBox(ev.target); });
+$('hpList').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.matches('[data-hset]')){ ev.preventDefault(); ev.target.blur(); } });
+
+/* ---------- PREVIEW 14 (task B): Blinds, Players (setup) and Extras ---------- */
+/* a box follows the clock unless it is being typed in (focus) or holds typed text not sent yet (dirty: the Name, Starting stack and
+   Minutes for every level boxes, which send on their button or Enter) */
+function setVal(el, v){ if (!el) return; v = v == null ? '' : String(v); if (el === document.activeElement || el.dataset.dirty) return; if (el.value !== v) el.value = v; }
+/* while the phone is not connected every host action is off (as the player's own card); the tabs, rows and ✕ still work. Boxes stay
+   typable (as the player's Exact chips box): what they send then gets the "Not connected" receipt */
+function hpDisable(){ document.querySelectorAll('#hostPanel button, #hostPanel input[type="checkbox"]').forEach(b => {
+  if (b.matches('[data-htab], #hpClose, [data-hopen]')) return; const d = !live || b.dataset.off === '1'; if (b.disabled !== d) b.disabled = d; }); }
+/* a tap that still gets through while not connected: said, never a silent no-op */
+function offline(){ if (live && conn && conn.open) return false; receipt('✗ Not connected — reconnecting…', true); reconnectNow(); return true; }
+/* a button's own "off" reason (written only when it changes: nothing is touched while nothing changes) */
+function setOff(b, on){ const v = on ? '1' : ''; if ((b.dataset.off || '') !== v) b.dataset.off = v; }
+function pressed(b, on){ if (b.getAttribute('aria-pressed') !== String(on)){ b.setAttribute('aria-pressed', String(on)); b.classList.toggle('ghost', !on); } }
+const HK = { sb: 'small blind', bb: 'big blind', mins: 'minutes' };
+/* Blinds tab: one row per level (built when the number of levels changes; then only values that are not being typed) */
+function renderHpBlinds(){
+  const H = hostData || {}, L = $('hpLevels'), lv = Array.isArray(H.levels) ? H.levels : [];
+  if (String(lv.length) !== hpLvKey){   /* fix 2: rows are added / taken off at the END only, so a box being typed in keeps its focus and text */
+    while (L.children.length > lv.length) L.lastElementChild.remove();
+    for (let i = L.children.length; i < lv.length; i++) L.insertAdjacentHTML('beforeend', '<div class="hp-lv" data-hlv="' + i + '"><span class="hp-lvn"><b>' + (i + 1) + '</b><span class="hp-now">NOW</span></span>'
+      + ['sb', 'bb', 'mins'].map(k => '<input class="hp-num" type="number" inputmode="numeric" min="' + (k === 'mins' ? 1 : 0) + '" data-hk="' + k + '" aria-label="Level ' + (i + 1) + ' ' + HK[k] + '">').join('')
+      + '<button type="button" class="hp-del" data-hdel="' + i + '" aria-label="Remove level ' + (i + 1) + '">✕</button></div>');
+    hpLvKey = String(lv.length);
+  }
+  lv.forEach((l, i) => { const r = L.children[i]; if (!r) return; r.querySelectorAll('[data-hk]').forEach(x => setVal(x, l[x.dataset.hk]));
+    if (r.classList.contains('now') !== (i === H.nowLevel)) r.classList.toggle('now', i === H.nowLevel); setOff(r.querySelector('[data-hdel]'), lv.length <= 1); });
+  const same = lv.length > 0 && lv.every(l => l.mins === lv[0].mins); setVal($('hpAllMins'), same ? lv[0].mins : '');
+  if (H.breaks){ setVal($('hpBrkEvery'), H.breaks.every); setVal($('hpBrkMins'), H.breaks.mins); }
+}
+/* Extras tab */
+function renderHpExtras(){
+  const H = hostData || {}, a = $('hpAllow'); if (a.checked !== !!state.allowChips) a.checked = !!state.allowChips;
+  const th = H.theme || state.theme || 'classic', fx = H.fx || 'full';
+  document.querySelectorAll('#hpLooks [data-hlook]').forEach(b => pressed(b, b.dataset.hlook === th));
+  document.querySelectorAll('#hpFx [data-hfx]').forEach(b => pressed(b, b.dataset.hfx === fx));
+  const sp = !!(state.now && typeof state.now === 'object' && state.now.title); $('hpMusic').classList.toggle('hide', !sp); $('hpNoSp').classList.toggle('hide', sp);
+}
+const whole = v => (/^\s*\d+\s*$/.test(String(v)) ? parseInt(v, 10) : NaN);
+/* a blind-table box: sent when it is done (change: Enter or leaving the box); not a whole number = back to the clock's value */
+$('hpLevels').addEventListener('focusin', (ev) => { const t = ev.target; if (!t.matches('[data-hk]')) return; const l = hostData && hostData.levels && hostData.levels[+t.closest('[data-hlv]').dataset.hlv];
+  t.dataset.lid = l && l.id != null ? l.id : ''; });   /* fix 2: the level this row showed when typing began */
+$('hpLevels').addEventListener('change', (ev) => { const t = ev.target; if (!t.matches('[data-hk]')) return;
+  const i = +t.closest('[data-hlv]').dataset.hlv, k = t.dataset.hk, v = whole(t.value), l = hostData && hostData.levels && hostData.levels[i];
+  const lid = t.dataset.lid; delete t.dataset.lid;   /* fix 2: the row shows another level now (a level taken off / put in on the iPad while typing) */
+  if (lid && (!l || l.id !== lid)){ if (l) t.value = l[k]; receipt('✗ The levels changed on the iPad. Type it again', true); return; }
+  if (isNaN(v)){ if (l) t.value = l[k]; return; } if (l && l[k] === v) return;
+  sendHost('level', Object.assign({ i, k, v }, l && l.id != null ? { id: l.id } : {}), a => '✓ Level ' + (i + 1) + ' ' + HK[k] + ' ' + fmt(a.v != null ? a.v : v)); });   /* fix 5: the value the clock kept; the clock checks the id too */
+['hpBrkEvery', 'hpBrkMins'].forEach(id => $(id).addEventListener('change', () => { const B = (hostData && hostData.breaks) || {}, e = whole($('hpBrkEvery').value), m = whole($('hpBrkMins').value);
+  if (isNaN(e) || isNaN(m)){ $('hpBrkEvery').value = B.every != null ? B.every : ''; $('hpBrkMins').value = B.mins != null ? B.mins : ''; return; }   /* not a whole number: back to the clock's values */
+  if (e === B.every && m === B.mins) return;
+  sendHost('breaks', { every: e, mins: m }, a => { const b = a.v && typeof a.v === 'object' ? a.v : { every: e, mins: m }; return b.every > 0 ? '✓ Break every ' + b.every + ' levels · ' + b.mins + ' minutes' : '✓ No breaks'; }); }));
+/* a blind / break box left empty (or with letters: a number box then reads '') goes back to the clock's value at once */
+$('hpBlindsTab').addEventListener('focusout', (ev) => { const t = ev.target; if (!t.matches || !t.matches('.hp-num')) return;
+  setTimeout(() => { if (isNaN(whole(t.value)) && t !== document.activeElement && hpOpen && state) renderHpBlinds(); }, 0); });
+function allMinsSend(){ const b = $('hpAllMins'), v = whole(b.value); if (isNaN(v)) return; if (offline()) return;
+  delete b.dataset.dirty; b.blur(); sendHost('allMins', { v }, a => '✓ Every level ' + (a.v != null ? a.v : v) + ' minutes'); }
+function stackSend(){ const b = $('hpStack'), v = whole(b.value); if (isNaN(v)) return;
+  if (!confirm('Set every player to ' + fmt(v) + ' chips?')) return; if (offline()) return;
+  delete b.dataset.dirty; b.blur(); sendHost('startStack', { v }, a => '✓ Everyone ' + fmt(a.v != null ? a.v : v) + ' chips'); }
+/* Rename (button or Enter). The host renaming HIMSELF keeps who he is: render() takes the seat's new name once the clock shows it */
+function renameSend(inp){ if (!inp || !state) return; const i = +inp.dataset.hname, p = state.players[i]; if (!p) return;
+  const nm = inp.value.trim(); if (nm === p.name){ delete inp.dataset.dirty; return; }
+  if (offline()) return;
+  const mine = i === myIndex(), rec = mine ? { seat: i, from: p.name } : null; if (rec) selfRename = rec;
+  delete inp.dataset.dirty; inp.blur();
+  sendTracked({ t: 'host', op: 'rename', args: { seat: i, name: inp.value } }, a => '✓ ' + p.name + ' → ' + (typeof a.v === 'string' ? a.v : nm.slice(0, 24).trim()),
+    ok => { if (!rec) return; if (!ok){ if (selfRename === rec) selfRename = null; } else setTimeout(() => { if (selfRename === rec) selfRename = null; }, 15000); }); }
+$('hostPanel').addEventListener('input', (ev) => { if (ev.target.matches('[data-hname], #hpStack, #hpAllMins')) ev.target.dataset.dirty = '1'; });
+/* fix 3: Name, Starting stack and Minutes for every level left WITHOUT sending: back to the clock's value. Waited 0.4 s, so a tap on the
+   box's own button (which leaves the box first) still sends what was typed */
+$('hostPanel').addEventListener('focusout', (ev) => { const t = ev.target; if (!t.matches || !t.matches('[data-hname], #hpStack, #hpAllMins')) return;
+  setTimeout(() => { if (t !== document.activeElement && t.dataset.dirty){ delete t.dataset.dirty; if (hpOpen && state) renderHostPanel(); } }, 400); });
+$('hostPanel').addEventListener('keydown', (ev) => { if (ev.key !== 'Enter' || ev.target.tagName !== 'INPUT' || ev.target.matches('[data-hset]')) return; ev.preventDefault();
+  const t = ev.target; if (t.matches('[data-hname]')) renameSend(t); else if (t.id === 'hpAllMins') allMinsSend(); else if (t.id === 'hpStack') stackSend(); else t.blur(); });
+$('hpAllow').addEventListener('change', (ev) => { const on = ev.target.checked;
+  if (!sendTracked({ t: 'host', op: 'allowChips', args: { on } }, on ? '✓ Players can change their own chips' : '✓ Phone chip changes off')) ev.target.checked = !on; });
+
+/* ---------- PREVIEW 14 (task C): Money ---------- */
+/* rows are added / taken off at the END only (a box being typed in keeps its focus and text); then only values that changed are written */
+function fitRows(L, n, mk){ while (L.children.length > n) L.lastElementChild.remove(); for (let i = L.children.length; i < n; i++) L.insertAdjacentHTML('beforeend', mk(i)); }
+function setAttr(el, a, v){ if (el.getAttribute(a) !== v) el.setAttribute(a, v); }
+const ordN = j => (j + 1) + (['st', 'nd', 'rd'][j] || 'th');
+/* one row of "Tick who is in the deal" (deal) or "Who won it" (play): tick + name (+ chips), the % box, the share */
+function hmRow(deal, i){ return '<div class="hp-mr" data-hm' + (deal ? 'r' : 'pr') + '="' + i + '"><label class="hp-tick"><input type="checkbox" data-hm' + (deal ? 'deal' : 'play') + '="' + i + '">'
+  + '<span class="hp-mnm"><span class="nm"></span>' + (deal ? '<small class="hp-mch"></small>' : '') + '</span></label>'
+  + '<span class="hp-pct"><input class="hp-num" type="number" inputmode="decimal" step="any" min="0" max="100" data-hm' + (deal ? 'pct' : 'ppct') + '="' + i + '">%</span><span class="hp-msh"></span></div>'; }
+function renderHpMoney(){
+  const M = hostData && hostData.money; if (!M || !state) return;
+  const n = Math.min(state.players.length, Array.isArray(M.settle) ? M.settle.length : 0);
+  const line = (el, t) => { setTxt(el, t || ''); el.classList.toggle('hide', !t); };
+  line($('hpmNotice'), M.notice); line($('hpmPrice'), M.priceNote);
+  setVal($('hpmBuyIn'), M.buyIn); setHtml($('hpmPot'), 'Total Pot · <b>AED ' + esc(M.pot) + '</b>');
+  document.querySelectorAll('#hpmMethods [data-hmeth]').forEach(b => pressed(b, b.dataset.hmeth === M.method));
+  /* ICM: one place box per player in the deal (the values the iPad's boxes show) */
+  const icm = M.method === 'icm', PL = $('hpmPlaces'), pl = icm && Array.isArray(M.places) ? M.places : [];
+  $('hpmIcm').classList.toggle('hide', !icm);
+  if (!PL.contains(document.activeElement)) fitRows(PL, pl.length, j => '<label class="hp-place"><span>' + ordN(j) + '</span><input class="hp-num" type="number" inputmode="decimal" step="any" min="0" max="100" data-hmplace="' + j + '" aria-label="' + ordN(j) + ' place %">%</label>');
+  PL.querySelectorAll('[data-hmplace]').forEach((x, j) => setVal(x, pl[j] != null ? pl[j] : ''));
+  /* the deal and the play-on rows */
+  const D = $('hpmDeal'), Y = $('hpmPlay'); fitRows(D, n, i => hmRow(true, i)); fitRows(Y, n, i => hmRow(false, i));
+  for (let i = 0; i < n; i++){
+    const nm = M.settle[i].name, r = D.children[i], y = Y.children[i];
+    const cb = r.querySelector('[data-hmdeal]'), pi = r.querySelector('[data-hmpct]'), pc = y.querySelector('[data-hmplay]'), pp = y.querySelector('[data-hmppct]');
+    setTxt(r.querySelector('.nm'), nm); setTxt(y.querySelector('.nm'), nm); setTxt(r.querySelector('.hp-mch'), (M.chips && M.chips[i]) || '');
+    setAttr(cb, 'aria-label', nm + ' is in the deal'); setAttr(pi, 'aria-label', nm + ' deal %'); setAttr(pc, 'aria-label', nm + ' won part of the play on'); setAttr(pp, 'aria-label', nm + ' play-on %');
+    if (cb.checked !== !!M.inDeal[i]) cb.checked = !!M.inDeal[i];
+    pi.parentNode.classList.toggle('hide', !(M.method === 'own' && M.inDeal[i])); setVal(pi, M.pct[i]);
+    setTxt(r.querySelector('.hp-msh'), M.share[i] || '');
+    if (pc.checked !== !!M.playOn[i]) pc.checked = !!M.playOn[i];
+    pp.parentNode.classList.toggle('hide', !M.playOn[i]); setVal(pp, M.playOnPct[i]);
+    setTxt(y.querySelector('.hp-msh'), M.pshare[i] || '');
+  }
+  setTxt($('hpmLine'), M.line || '');
+  setVal($('hpmHeld'), M.heldBack); $('hpmPlayBox').classList.toggle('hide', !(M.heldBack > 0));
+  /* Settle up: the iPad's cells, word for word */
+  const T = $('hpmSettle'); fitRows(T, n, () => '<tr><td></td><td></td><td></td><td></td></tr>');
+  for (let i = 0; i < n; i++){ const s = M.settle[i], c = T.children[i].children;
+    setTxt(c[0], s.name); setHtml(c[1], esc(s.paid) + (s.oth ? ' <small>' + esc(s.oth) + '</small>' : '')); setTxt(c[2], s.gets); setTxt(c[3], s.net); if (c[3].className !== (s.cls || '')) c[3].className = s.cls || ''; }
+  const F = $('hpmFoot').children, f = M.foot || {}; setTxt(F[1], f.paid || ''); setTxt(F[2], f.gets || ''); setTxt(F[3], f.net || '');
+  line($('hpmMissing'), M.missing);
+}
+/* a seat op names the seat's player as it was when the box was entered / the tick tapped (the clock refuses a seat that holds someone else now) */
+const hmSeat = (t, i) => { const p = state && state.players[i]; return p ? { seat: i, nm: t.dataset.nm0 || p.name } : null; };
+$('hpMoney').addEventListener('focusin', (ev) => { const t = ev.target, k = t.dataset.hmpct != null ? t.dataset.hmpct : t.dataset.hmppct;
+  if (k != null && state && state.players[+k]) t.dataset.nm0 = state.players[+k].name; });
+/* boxes send when they are done (change: Enter or leaving the box); ticks send at once */
+$('hpMoney').addEventListener('change', (ev) => {
+  const t = ev.target, M = hostData && hostData.money; if (!M || !state) return;
+  if (t.id === 'hpmBuyIn'){ const v = whole(t.value); if (isNaN(v) || v < 1){ t.value = M.buyIn; return; } if (v === M.buyIn) return;
+    sendHost('buyIn', { v }, a => '✓ Buy-in AED ' + fmt(a.v != null ? a.v : v)); return; }
+  if (t.id === 'hpmHeld'){ const raw = t.value.trim(), v = raw === '' ? 0 : whole(raw); if (isNaN(v) || v === M.heldBack){ t.value = M.heldBack; return; }
+    sendHost('heldBack', { v: raw === '' ? '' : v }, a => '✓ Hold back AED ' + fmt(a.v != null ? a.v : v)); return; }
+  if (t.dataset.hmplace != null){ const list = [...$('hpmPlaces').querySelectorAll('[data-hmplace]')].map(x => x.value.trim());
+    if (list.join('|') === (M.places || []).join('|')) return;
+    sendHost('places', { list }, '✓ ICM places ' + list.map(x => (x === '' ? '0' : x) + ' %').join(' / ')); return; }
+  const tick = t.dataset.hmdeal != null ? 'inDeal' : t.dataset.hmplay != null ? 'playOn' : null;
+  if (tick){ const s = hmSeat(t, +(t.dataset.hmdeal != null ? t.dataset.hmdeal : t.dataset.hmplay)), on = t.checked;
+    const ok = s && sendTracked({ t: 'host', op: tick, args: Object.assign({ on }, s) }, '✓ ' + (s && s.nm) + (tick === 'inDeal' ? (on ? ' is in the deal' : ' is out of the deal') : (on ? ' won part of the play on' : ': no play-on share')));
+    if (!ok) t.checked = !on; return; }
+  const box = t.dataset.hmpct != null ? 'pct' : t.dataset.hmppct != null ? 'playOnPct' : null;
+  if (box){ const i = +(box === 'pct' ? t.dataset.hmpct : t.dataset.hmppct), s = hmSeat(t, i), v = t.value.trim(); delete t.dataset.nm0;
+    if (!s || v === (box === 'pct' ? M.pct[i] : M.playOnPct[i])) return;
+    sendHost(box, Object.assign({ v }, s), a => '✓ ' + s.nm + (box === 'pct' ? ' deal ' : ' play-on ') + (v === '' ? '% emptied' : (typeof a.v === 'string' ? a.v : v) + ' %')); }
+});
 
 /* ---------- go ---------- */
 if (!ROOM){ $('noRoom').classList.remove('hide'); pill('No room', 'off'); }

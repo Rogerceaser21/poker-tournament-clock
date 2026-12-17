@@ -697,4 +697,8 @@ body.np-glow-on .slide.active .np-glow{ opacity:.32; }
 .rebuy-overlay .set-in.pt-name{ font-family:var(--nx-sign); letter-spacing:.04em; }
 .rebuy-overlay .pt-new-ava:not(.has-photo)::after{ color:#cffcff; }
 .rebuy-overlay .pt-x{ background:rgba(40,4,14,.92); border:2px solid var(--nx-r); color:#ffd0d8; box-shadow:0 0 8px var(--nx-rg); }
+/* PREVIEW 14: the host pick in the Phones panel (static glow, nothing animates) */
+.rebuy-overlay .ph-list .ph-hostline{ font-family:var(--nx-sign); color:#fff3d1; text-shadow:0 0 6px var(--nx-ag); }
+.rebuy-overlay .ph-list .ph-row .ph-host{ font-family:var(--nx-sign); color:#cffcff; background:rgba(9,4,20,.9); border:1.5px solid var(--nx-c); box-shadow:0 0 8px var(--nx-cg); }
+.rebuy-overlay .ph-list .ph-row .ph-host[aria-pressed="true"]{ color:#07030f; background:var(--nx-a); border-color:var(--nx-a); box-shadow:0 0 10px var(--nx-ag); }
 }
